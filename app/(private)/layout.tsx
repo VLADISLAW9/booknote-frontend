@@ -1,3 +1,4 @@
+'use client';
 import type { ReactNode } from 'react';
 
 import {
@@ -9,9 +10,11 @@ import {
   Flex,
   SegmentedControl
 } from '@mantine/core';
-import { LibraryBigIcon, PlusIcon, UserIcon } from 'lucide-react';
+import { LibraryBigIcon, PlusIcon } from 'lucide-react';
+import { redirect } from 'next/navigation';
 
 import { Logotype } from '@/src/components';
+import { ROUTES } from '@/src/utils/constants';
 
 interface BooksLayoutProps {
   children: ReactNode;
@@ -29,29 +32,23 @@ const BooksLayout = ({ children }: BooksLayoutProps) => (
             <Avatar size={42} />
           </Flex>
         </AppShellHeader>
-
         <AppShellMain>{children}</AppShellMain>
-
         <AppShellFooter px='xl' withBorder={false}>
           <SegmentedControl
             fullWidth
             data={[
               {
-                value: 'preview',
+                value: ROUTES.BOOKS,
                 label: <LibraryBigIcon size={24} />
               },
               {
-                value: 'export',
-                label: <UserIcon size={24} />
-              },
-
-              {
-                value: 'f',
+                value: ROUTES.BOOK_ADD,
                 label: <PlusIcon size={24} />
               }
             ]}
             color='primary'
             size='lg'
+            onChange={(value) => redirect(value)}
           />
         </AppShellFooter>
       </AppShell>

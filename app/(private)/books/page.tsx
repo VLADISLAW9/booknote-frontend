@@ -1,37 +1,40 @@
-import { Badge, Group, Scroller, SimpleGrid, Text, TextInput, Title } from '@mantine/core';
-import { SearchIcon } from 'lucide-react';
+import { SimpleGrid, Text, Title } from '@mantine/core';
+
+import type { ReadingStatus } from '@/generated/api';
 
 import { getApiBooks } from '@/generated/api';
 
-import { BookItem } from './(components)';
+import { BookItem, SearchInput } from './(components)';
 
-const BooksPage = async () => {
-  const getApiBooksResponse = await getApiBooks();
+interface BooksPageProps {
+  searchParams: Promise<{
+    readingStatus?: string;
+    title?: string;
+  }>;
+}
+
+const READING_STATUSES: string[] = ['Не прочитано', 'Прочитано', 'Читаю'];
+
+const isReadingStatus = (value?: string): value is ReadingStatus =>
+  value !== undefined && READING_STATUSES.includes(value);
+
+const BooksPage = async ({ searchParams }: BooksPageProps) => {
+  const params = await searchParams;
+
+  const getApiBooksResponse = await getApiBooks({
+    query: {
+      readingStatus: isReadingStatus(params.readingStatus) ? params.readingStatus : undefined,
+      title: params.title?.trim() || undefined
+    }
+  });
+
   const books = getApiBooksResponse.data.success ? getApiBooksResponse.data.data : [];
 
   return (
     <>
       <Title order={2}>Ваша библиотека</Title>
       <Text>Обретение покоя на страницах {books.length} книг</Text>
-      <TextInput
-        leftSection={<SearchIcon />}
-        mt='lg'
-        placeholder='Введите название книги...'
-        size='xl'
-      />
-      <Scroller mt='lg' w='100%'>
-        <Group gap='xs' wrap='nowrap'>
-          <Badge fullWidth p='lg' size='xl' variant='light'>
-            Все книги
-          </Badge>
-          <Badge fullWidth p='lg' size='xl' variant='light'>
-            Читаю
-          </Badge>
-          <Badge fullWidth p='lg' size='xl' variant='light'>
-            Прочитаны
-          </Badge>
-        </Group>
-      </Scroller>
+      <SearchInput />
       <SimpleGrid cols={2} mt='xl'>
         {books.map((book) => (
           <BookItem
