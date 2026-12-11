@@ -56,8 +56,8 @@ ESLint uses `@siberiacancode/eslint` in both applications; Oxfmt uses the shared
 in `oxfmt.config.mts`. Generated API files and build output are excluded.
 `yarn install` installs Lefthook automatically. Its pre-commit hook extends
 `@siberiacancode/lefthook`, applies ESLint fixes and Oxfmt to staged files,
-and stages the fixes. Overrides live in `.lefthook/overrides.yml`; the shared
-commit-message hook is disabled.
+and stages the fixes.
+The shared commit-message hook prefixes messages with the branch name and emoji.
 
 ## Backend configuration
 
