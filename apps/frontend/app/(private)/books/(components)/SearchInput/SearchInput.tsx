@@ -1,13 +1,13 @@
 'use client';
 
-import { Badge, Group, Scroller, TextInput } from '@mantine/core';
-import { useDebounceCallback, useUrlSearchParams } from '@siberiacancode/reactuse';
-import { SearchIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useDebounceCallback, useUnmount } from '@siberiacancode/reactuse';
+import { SearchField, SegmentedControl } from 'glisse';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import type { ReadingStatus } from '@/generated/api';
 
-const READING_STATUS_FILTERS: { label: string; value: ReadingStatus }[] = [
+const READING_STATUS_FILTERS: { label: string; value: '' | ReadingStatus }[] = [
+  { label: 'Все', value: '' },
   { label: 'Читаю', value: 'Читаю' },
   { label: 'Не прочитано', value: 'Не прочитано' },
   { label: 'Прочитаны', value: 'Прочитано' }
@@ -20,57 +20,58 @@ interface BookSearchParams {
 
 export const SearchInput = () => {
   const router = useRouter();
-  const searchParams = useUrlSearchParams<BookSearchParams>();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const title = searchParams.get('title') ?? '';
+  const readingStatus = searchParams.get('readingStatus') ?? '';
 
-  const title = searchParams.value?.title ?? '';
-  const readingStatus = searchParams.value?.readingStatus;
+  const updateSearchParams = (updates: Partial<BookSearchParams>) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    Object.entries(updates).forEach(([name, value]) => {
+      if (value) params.set(name, value);
+      else params.delete(name);
+    });
+
+    const query = params.toString();
+
+    router.replace(`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
+  };
 
   const onTitleUpdate = useDebounceCallback((value: string) => {
-    searchParams.set({ title: value.trim() ?? undefined });
-    router.refresh();
+    updateSearchParams({ title: value.trim() || undefined });
   }, 400);
 
-  const onReadingStatusUpdate = (value: ReadingStatus) => {
-    searchParams.set({ readingStatus: value });
-    router.refresh();
+  useUnmount(onTitleUpdate.cancel);
+
+  const onReadingStatusUpdate = (value: string) => {
+    const status = READING_STATUS_FILTERS.find((filter) => filter.value === value)?.value;
+    updateSearchParams({ readingStatus: status || undefined });
   };
 
   return (
-    <>
-      <TextInput
+    <div className='search-controls'>
+      <SearchField
         key={title}
+        aria-label='Поиск по названию книги'
+        className='wide-input'
         defaultValue={title}
-        leftSection={<SearchIcon />}
-        mt='lg'
         placeholder='Введите название книги...'
-        size='xl'
-        onChange={(event) => onTitleUpdate(event.currentTarget.value)}
+        size='lg'
+        onValueChange={onTitleUpdate}
       />
-
-      <Scroller mt='lg' w='100%'>
-        <Group gap='xs' wrap='nowrap'>
-          {READING_STATUS_FILTERS.map((filter) => {
-            const isActive = readingStatus === filter.value;
-
-            return (
-              <Badge
-                fullWidth
-                key={filter.label}
-                aria-pressed={isActive}
-                component='button'
-                p='lg'
-                size='xl'
-                style={{ cursor: 'pointer' }}
-                type='button'
-                variant={isActive ? 'filled' : 'light'}
-                onClick={() => onReadingStatusUpdate(filter.value)}
-              >
-                {filter.label}
-              </Badge>
-            );
-          })}
-        </Group>
-      </Scroller>
-    </>
+      <div className='filter-scroll'>
+        <div className='reading-status-picker'>
+          <SegmentedControl
+            aria-label='Статус чтения'
+            className='reading-status-tabs'
+            items={READING_STATUS_FILTERS}
+            size='lg'
+            value={readingStatus}
+            onValueChange={onReadingStatusUpdate}
+          />
+        </div>
+      </div>
+    </div>
   );
 };

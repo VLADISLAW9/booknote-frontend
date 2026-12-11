@@ -1,31 +1,32 @@
 'use client';
 
-import { Card, Center, SegmentedControl, Stack } from '@mantine/core';
+import { SegmentedControl } from 'glisse';
 import { useState } from 'react';
 
 import { LoginForm, SignupForm } from './(components)';
 
-type AUTH_MODE = 'login' | 'signup';
+const AUTH_MODES = [
+  { label: 'Войти', value: 'login' },
+  { label: 'Регистрация', value: 'signup' }
+];
 
 const AuthPage = () => {
-  const [segmentedValue, setSegmentedValue] = useState<AUTH_MODE>('login');
+  const [mode, setMode] = useState('login');
 
   return (
-    <Card withBorder padding='lg' shadow='sm'>
-      <Center component={Stack} gap='xl'>
+    <section className='auth-panel'>
+      <div className='auth-mode-picker'>
         <SegmentedControl
-          data={[
-            { label: 'Войти', value: 'login' },
-            { label: 'Зарегистрироваться', value: 'signup' }
-          ]}
-          size='xl'
-          value={segmentedValue}
-          onChange={setSegmentedValue}
+          aria-label='Вход или регистрация'
+          className='auth-modes'
+          items={AUTH_MODES}
+          size='lg'
+          value={mode}
+          onValueChange={setMode}
         />
-        {segmentedValue === 'login' && <LoginForm />}
-        {segmentedValue === 'signup' && <SignupForm />}
-      </Center>
-    </Card>
+      </div>
+      {mode === 'login' ? <LoginForm /> : <SignupForm />}
+    </section>
   );
 };
 

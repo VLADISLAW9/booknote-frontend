@@ -1,6 +1,6 @@
-import { Button, Card, Group, Image, Progress, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Glass, Progress, Toolbar } from 'glisse';
 import { Calendar, ShapesIcon } from 'lucide-react';
-import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { getApiBookById } from '@/generated/api';
@@ -8,9 +8,6 @@ import { ROUTES } from '@/src/utils/constants';
 
 import { getReadingPercentage } from '../(helpers)';
 import { ChangeProgressButton } from './(components)/ChangeProgressButton/ChangeProgressButton';
-
-const NOT_FOUND_COVER =
-  'https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-8.png';
 
 interface BookPageParams {
   id: string;
@@ -51,81 +48,64 @@ const BookPage = async (props: BookPageProps) => {
 
   return (
     <>
-      <Group align='center' justify='space-between'>
-        <Link href={ROUTES.BOOKS}>
-          <Button size='compact-sm' variant='transparent'>
-            Назад
-          </Button>
-        </Link>
-        <Link href={ROUTES.BOOK_EDIT(book.id)}>
-          <Button size='compact-sm' variant='transparent'>
-            Изменить
-          </Button>
-        </Link>
-      </Group>
-
-      <Stack align='center' mt='md'>
-        <Image h={300} radius='md' src={book.cover ?? NOT_FOUND_COVER} w={200} />
-        <Text fw='500' fz='h1'>
-          {book.title}
-        </Text>
-        <Text c='dimmed'>{book.author}</Text>
-      </Stack>
-
-      <Card mt='md' radius='lg' shadow='xs' w='100%'>
-        <Text fw='500'>Прогресс чтения</Text>
-        <Group justify='space-between'>
-          <Text fw='500' fz='h3'>
-            {readingPercentage}% прочитано
-          </Text>
-          <Text c='dimmed' mt={1}>
+      <Toolbar
+        items={[
+          [{ label: 'Назад', href: ROUTES.BOOKS }],
+          'spacer',
+          [{ label: 'Изменить', href: ROUTES.BOOK_EDIT(book.id) }]
+        ]}
+        aria-label='Действия с книгой'
+      />
+      <div className='book-heading'>
+        <Image
+          unoptimized
+          alt={book.title}
+          className='detail-cover'
+          height={300}
+          src={book.cover || '/book-cover.svg'}
+          width={200}
+        />
+        <h1>{book.title}</h1>
+        <p className='muted'>{book.author}</p>
+      </div>
+      <Glass className='surface progress-panel' variant='regular'>
+        <h2>Прогресс чтения</h2>
+        <div className='progress-summary'>
+          <strong>{readingPercentage}% прочитано</strong>
+          <span className='muted'>
             {book.currentPage} / {book.totalPages} страниц
-          </Text>
-        </Group>
-        <Progress mt='md' value={readingPercentage} />
-        <ChangeProgressButton totalPages={book.totalPages} />
-      </Card>
-
-      <SimpleGrid cols={2} mt='lg' spacing='xs' w='100%'>
-        <Card bg='pink.1' radius='lg'>
-          <ShapesIcon color='var(--mantine-color-pink-9)' />
-          <Text c='pink.9' fw='500' mt='md'>
-            Жанр
-          </Text>
-          <Text c='pink.9' fw='500' fz='h3'>
-            {book.genre}
-          </Text>
-        </Card>
+          </span>
+        </div>
+        <Progress aria-label='Прогресс чтения' max={100} value={readingPercentage} />
+      </Glass>
+      <div className='progress-action'>
+        <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
+      </div>
+      <div className='metadata-grid'>
+        <Glass className='surface metadata-card' tint='#f7dcea' variant='regular'>
+          <ShapesIcon aria-hidden='true' />
+          <p>Жанр</p>
+          <strong>{book.genre}</strong>
+        </Glass>
         {startedAtDate && (
-          <Card bg='orange.1' radius='lg'>
-            <Calendar color='var(--mantine-color-orange-9)' />
-            <Text c='orange.9' fw='500' mt='md'>
-              Начало
-            </Text>
-            <Text c='orange.9' fw='500' fz='h3'>
-              {startedAtDate}
-            </Text>
-          </Card>
+          <Glass className='surface metadata-card' tint='#f8e3cc' variant='regular'>
+            <Calendar aria-hidden='true' />
+            <p>Начало</p>
+            <strong>{startedAtDate}</strong>
+          </Glass>
         )}
         {finishedAtDate && (
-          <Card bg='blue.1' radius='lg'>
-            <Calendar color='var(--mantine-color-blue-9)' />
-            <Text c='blue.9' fw='500' mt='md'>
-              Завершение
-            </Text>
-            <Text c='blue.9' fw='500' fz='h3'>
-              {finishedAtDate}
-            </Text>
-          </Card>
+          <Glass className='surface metadata-card' tint='#dceaf8' variant='regular'>
+            <Calendar aria-hidden='true' />
+            <p>Завершение</p>
+            <strong>{finishedAtDate}</strong>
+          </Glass>
         )}
-      </SimpleGrid>
-
-      <Text fw='500' fz='h2' mt='lg'>
-        Аннотация
-      </Text>
-      <Card bg='gray.1' mt='md' radius='lg' w='100%'>
-        <Text>{book.annotation ?? 'Аннотация отсутствует'}</Text>
-      </Card>
+      </div>
+      <h2 className='section-title'>Аннотация</h2>
+      <Glass className='surface annotation' variant='regular'>
+        <p>{book.annotation || 'Аннотация отсутствует'}</p>
+      </Glass>
     </>
   );
 };

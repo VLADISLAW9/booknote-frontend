@@ -1,63 +1,59 @@
 'use client';
+
 import type { ReactNode } from 'react';
 
-import {
-  AppShell,
-  AppShellFooter,
-  AppShellHeader,
-  AppShellMain,
-  Avatar,
-  Flex,
-  SegmentedControl
-} from '@mantine/core';
+import { ScrollArea, TabBar, Toolbar } from 'glisse';
 import { LibraryBigIcon, PlusIcon, User2Icon } from 'lucide-react';
-import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { Logotype } from '@/src/components';
 import { ROUTES } from '@/src/utils/constants';
+
+const NAVIGATION_ITEMS = [
+  { value: ROUTES.BOOKS, href: ROUTES.BOOKS, label: 'Библиотека', icon: <LibraryBigIcon /> },
+  { value: ROUTES.BOOK_ADD, href: ROUTES.BOOK_ADD, label: 'Добавить', icon: <PlusIcon /> },
+  { value: ROUTES.PROFILE, href: ROUTES.PROFILE, label: 'Профиль', icon: <User2Icon /> }
+];
 
 interface BooksLayoutProps {
   children: ReactNode;
 }
 
-const BooksLayout = ({ children }: BooksLayoutProps) => (
-  <html lang='ru'>
-    <body>
-      <AppShell footer={{ height: 80 }} header={{ height: 80 }} padding='30'>
-        <AppShellHeader px='xl' py='lg' withBorder={false}>
-          <Flex align='center' justify='space-between'>
-            <Flex align='center' gap='sm'>
-              <Logotype size={42} />
-            </Flex>
-            <Avatar size={42} />
-          </Flex>
-        </AppShellHeader>
-        <AppShellMain>{children}</AppShellMain>
-        <AppShellFooter px='xl' withBorder={false}>
-          <SegmentedControl
-            fullWidth
-            data={[
-              {
-                value: ROUTES.BOOKS,
-                label: <LibraryBigIcon size={24} />
-              },
-              {
-                value: ROUTES.BOOK_ADD,
-                label: <PlusIcon size={24} />
-              },
-              {
-                value: ROUTES.PROFILE,
-                label: <User2Icon size={24} />
-              }
-            ]}
-            color='primary'
-            size='lg'
-            onChange={(value) => redirect(value)}
-          />
-        </AppShellFooter>
-      </AppShell>
-    </body>
-  </html>
-);
+const BooksLayout = ({ children }: BooksLayoutProps) => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const activeTab =
+    pathname === ROUTES.BOOK_ADD || pathname === ROUTES.PROFILE ? pathname : ROUTES.BOOKS;
+
+  return (
+    <div className='app-shell'>
+      <header className='app-header'>
+        <Toolbar
+          items={[
+            <Link key='brand' className='brand' href={ROUTES.BOOKS}>
+              <Logotype />
+              <span>Booknote</span>
+            </Link>,
+            'spacer',
+            [{ label: 'Профиль', icon: <User2Icon />, href: ROUTES.PROFILE }]
+          ]}
+          aria-label='Booknote'
+        />
+      </header>
+      <ScrollArea bar={88} className='app-scroll' foot={100}>
+        <main className='page-content'>{children}</main>
+      </ScrollArea>
+      <nav aria-label='Основная навигация' className='app-navigation'>
+        <TabBar
+          items={NAVIGATION_ITEMS}
+          link={Link}
+          value={activeTab}
+          onValueChange={(value) => router.push(value)}
+        />
+      </nav>
+    </div>
+  );
+};
 
 export default BooksLayout;

@@ -4,5 +4,5 @@ export const ROUTES = {
   BOOK_ADD: '/books/add',
   BOOK: (id: string) => `/books/${id}`,
   BOOK_EDIT: (id: string) => `/books/${id}/edit`,
-  PROFILE: '/profile'
+  PROFILE: '/books/profile'
 } as const;

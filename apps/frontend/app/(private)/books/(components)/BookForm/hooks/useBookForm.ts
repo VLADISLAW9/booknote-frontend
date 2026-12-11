@@ -33,6 +33,8 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
     resolver: zodResolver(booksFormSchema),
     defaultValues: {
       annotation: initialValues?.annotation ?? '',
+      startedAt: initialValues?.startedAt?.slice(0, 10) ?? '',
+      finishedAt: initialValues?.finishedAt?.slice(0, 10) ?? '',
       title: initialValues?.title ?? '',
       author: initialValues?.author ?? '',
       genre: initialValues?.genre ?? '',

@@ -1,7 +1,9 @@
 'use client';
-import { Button, Modal, NumberInput } from '@mantine/core';
+
+import { Button, Modal } from 'glisse';
 import { EditIcon } from 'lucide-react';
-import { Controller } from 'react-hook-form';
+
+import { FormInput } from '@/src/components/Field/FormInput';
 
 import { useChangeProgressButton } from './hooks';
 
@@ -11,47 +13,34 @@ export interface ChangeProgressButtonProps {
 }
 
 export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgressButtonProps) => {
-  const { features, functions, form } = useChangeProgressButton({ currentPage });
+  const { features, functions, form, state } = useChangeProgressButton({ currentPage, totalPages });
 
   return (
     <>
-      <Button
-        leftSection={<EditIcon />}
-        mt='lg'
-        size='lg'
-        variant='light'
-        onClick={features.changeProgressModal.open}
-      >
+      <Button icon={<EditIcon />} size='lg' onClick={features.changeProgressModal.open}>
         Изменить прогресс
       </Button>
-
       <Modal
-        centered
-        opened={features.changeProgressModal.opened}
+        open={features.changeProgressModal.opened}
+        size='lg'
         title='Изменить прогресс чтения'
-        onClose={features.changeProgressModal.close}
+        onOpenChange={(open) =>
+          open ? features.changeProgressModal.open() : features.changeProgressModal.close()
+        }
       >
-        <form onSubmit={functions.onSubmit}>
-          <Controller
-            render={({ field }) => (
-              <NumberInput
-                allowNegative={false}
-                max={totalPages}
-                min={0}
-                placeholder='Укажите текущую страницу'
-                radius='lg'
-                size='lg'
-                {...field}
-                {...(form.formState.errors.currentPage?.message && {
-                  error: form.formState.errors.currentPage.message
-                })}
-              />
-            )}
+        <form noValidate className='form-stack' onSubmit={functions.onSubmit}>
+          <FormInput
             control={form.control}
+            disabled={state.loading}
+            label='Текущая страница'
+            max={totalPages}
+            min={0}
             name='currentPage'
+            placeholder='Укажите текущую страницу'
+            step={1}
+            type='number'
           />
-
-          <Button mt='md' radius='lg' size='lg' type='submit' w='100%'>
+          <Button loading={state.loading} type='submit' variant='filled'>
             Сохранить
           </Button>
         </form>

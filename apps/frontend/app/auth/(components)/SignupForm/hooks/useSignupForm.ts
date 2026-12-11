@@ -38,5 +38,9 @@ export const useSignupForm = () => {
     router.push(ROUTES.BOOKS);
   });
 
-  return { form: signupForm, state: { loading: false }, functions: { onSubmit } };
+  return {
+    form: signupForm,
+    state: { loading: postAuthRegisterMutation.isPending },
+    functions: { onSubmit }
+  };
 };

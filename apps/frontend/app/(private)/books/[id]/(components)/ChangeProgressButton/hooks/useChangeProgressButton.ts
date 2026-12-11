@@ -11,9 +11,13 @@ import { changeProgressFormSchema } from '../constants';
 
 export interface UseChangeProgressButtonParams {
   currentPage?: number;
+  totalPages: number;
 }
 
-export const useChangeProgressButton = ({ currentPage }: UseChangeProgressButtonParams) => {
+export const useChangeProgressButton = ({
+  currentPage,
+  totalPages
+}: UseChangeProgressButtonParams) => {
   const router = useRouter();
   const params = useParams<{ id: string }>();
 
@@ -22,8 +26,13 @@ export const useChangeProgressButton = ({ currentPage }: UseChangeProgressButton
   const patchApiBookByIdMutation = usePatchApiBookByIdMutation();
 
   const changeProgressForm = useForm<ChangeProgressFormValues>({
-    resolver: zodResolver(changeProgressFormSchema),
-    defaultValues: { currentPage }
+    resolver: zodResolver(
+      changeProgressFormSchema.refine((data) => data.currentPage <= totalPages, {
+        message: 'Страница не может быть больше количества страниц',
+        path: ['currentPage']
+      })
+    ),
+    defaultValues: { currentPage: currentPage ?? 0 }
   });
 
   const onSubmit = changeProgressForm.handleSubmit(async ({ currentPage }) => {
@@ -40,6 +49,7 @@ export const useChangeProgressButton = ({ currentPage }: UseChangeProgressButton
 
   return {
     features: { changeProgressModal },
+    state: { loading: patchApiBookByIdMutation.isPending },
     form: changeProgressForm,
     functions: { onSubmit }
   };

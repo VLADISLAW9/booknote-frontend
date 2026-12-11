@@ -1,5 +1,3 @@
-import { SimpleGrid, Text, Title } from '@mantine/core';
-
 import type { ReadingStatus } from '@/generated/api';
 
 import { getApiBooks } from '@/generated/api';
@@ -32,10 +30,10 @@ const BooksPage = async ({ searchParams }: BooksPageProps) => {
 
   return (
     <>
-      <Title order={2}>Ваша библиотека</Title>
-      <Text>Обретение покоя на страницах {books.length} книг</Text>
+      <h1>Ваша библиотека</h1>
+      <p className='muted'>Обретение покоя на страницах {books.length} книг</p>
       <SearchInput />
-      <SimpleGrid cols={2} mt='xl'>
+      <div className='book-grid'>
         {books.map((book) => (
           <BookItem
             key={book.id}
@@ -48,7 +46,7 @@ const BooksPage = async ({ searchParams }: BooksPageProps) => {
             totalPages={book.totalPages}
           />
         ))}
-      </SimpleGrid>
+      </div>
     </>
   );
 };

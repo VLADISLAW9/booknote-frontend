@@ -1,26 +1,21 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
-
 import { Provider } from '@/src/components';
 
-import '@mantine/core/styles.css';
+import 'glisse/styles.css';
+import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'Booknote'
-};
+export const metadata: Metadata = { title: 'Booknote' };
 
 interface RootLayoutProps {
   children: ReactNode;
 }
 
 const RootLayout = ({ children }: RootLayoutProps) => (
-  <html lang='ru' {...mantineHtmlProps}>
-    <head>
-      <ColorSchemeScript />
-    </head>
+  <html data-theme='light' lang='ru'>
     <body>
+      <div aria-hidden='true' className='app-backdrop' data-glisse-backdrop='' />
       <Provider>{children}</Provider>
     </body>
   </html>

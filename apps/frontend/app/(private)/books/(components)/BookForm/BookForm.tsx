@@ -1,9 +1,12 @@
 'use client';
 
-import { Button, InputLabel, NumberInput, Select, Stack, Textarea, TextInput } from '@mantine/core';
+import { Button, Select } from 'glisse';
 import { Controller } from 'react-hook-form';
 
 import type { ReadingStatus } from '@/generated/api';
+
+import { Field } from '@/src/components/Field/Field';
+import { FormInput } from '@/src/components/Field/FormInput';
 
 import type { UseBookFormParams } from './hooks';
 
@@ -19,121 +22,88 @@ type BookFormProps = UseBookFormParams;
 
 export const BookForm = (props: BookFormProps) => {
   const { form, functions, state } = useBooksForm(props);
+  const inputProps = { control: form.control, disabled: state.loading };
+  const annotationError = form.formState.errors.annotation?.message;
 
   return (
-    <form onSubmit={functions.onSubmit}>
-      <Stack gap='lg'>
-        <TextInput
-          disabled={state.loading}
-          label={<InputLabel mb='xs'>Обложка</InputLabel>}
-          placeholder='Укажите ссылку на обложку...'
-          size='xl'
-          {...form.register('cover')}
-          error={form.formState.errors.cover?.message}
-        />
-        <TextInput
-          disabled={state.loading}
-          label={<InputLabel mb='xs'>Название</InputLabel>}
-          placeholder='Введите название книги...'
-          size='xl'
-          {...form.register('title')}
-          error={form.formState.errors.title?.message}
-        />
-        <TextInput
-          disabled={state.loading}
-          label={<InputLabel mb='xs'>Автор</InputLabel>}
-          placeholder='Введите автора книги...'
-          size='xl'
-          {...form.register('author')}
-          error={form.formState.errors.author?.message}
-        />
-        <TextInput
-          disabled={state.loading}
-          label={<InputLabel mb='xs'>Жанр</InputLabel>}
-          placeholder='Введите жанр книги...'
-          size='xl'
-          {...form.register('genre')}
-          error={form.formState.errors.genre?.message}
-        />
-
-        <Controller
-          render={({ field, fieldState }) => (
-            <NumberInput
-              {...field}
-              disabled={state.loading}
-              error={fieldState.error?.message}
-              label={<InputLabel mb='xs'>Всего страниц</InputLabel>}
-              min={1}
-              placeholder='Введите количество страниц...'
-              size='xl'
-            />
-          )}
-          control={form.control}
+    <form noValidate className='form-stack book-form' onSubmit={functions.onSubmit}>
+      <h1>{props.action === 'add' ? 'Добавить книгу' : 'Изменить книгу'}</h1>
+      <FormInput
+        {...inputProps}
+        label='Обложка'
+        name='cover'
+        placeholder='Укажите ссылку на обложку...'
+      />
+      <FormInput
+        {...inputProps}
+        label='Название'
+        name='title'
+        placeholder='Введите название книги...'
+      />
+      <FormInput
+        {...inputProps}
+        label='Автор'
+        name='author'
+        placeholder='Введите автора книги...'
+      />
+      <FormInput {...inputProps} label='Жанр' name='genre' placeholder='Введите жанр книги...' />
+      <div className='two-columns'>
+        <FormInput
+          {...inputProps}
+          label='Всего страниц'
+          min={1}
           name='totalPages'
+          step={1}
+          type='number'
         />
-        <Controller
-          render={({ field, fieldState }) => (
-            <NumberInput
-              {...field}
-              disabled={state.loading}
-              error={fieldState.error?.message}
-              label={<InputLabel mb='xs'>Текущая страница</InputLabel>}
-              min={0}
-              placeholder='Введите текущую страницу...'
-              size='xl'
-            />
-          )}
-          control={form.control}
+        <FormInput
+          {...inputProps}
+          label='Текущая страница'
+          min={0}
           name='currentPage'
+          step={1}
+          type='number'
         />
-        <Controller
-          render={({ field, fieldState }) => (
+      </div>
+      <Controller
+        render={({ field, fieldState }) => (
+          <Field error={fieldState.error?.message} id='reading-status' label='Статус чтения'>
             <Select
-              {...field}
-              allowDeselect={false}
-              data={READING_STATUS_OPTIONS}
+              ref={field.ref}
+              aria-describedby={fieldState.error ? 'reading-status-error' : undefined}
+              aria-invalid={Boolean(fieldState.error)}
               disabled={state.loading}
-              error={fieldState.error?.message}
-              label={<InputLabel mb='xs'>Статус чтения</InputLabel>}
-              placeholder='Выберите статус чтения...'
-              size='xl'
+              id='reading-status'
+              items={READING_STATUS_OPTIONS}
+              name={field.name}
+              size='lg'
+              value={field.value}
+              onBlur={field.onBlur}
+              onValueChange={field.onChange}
             />
-          )}
-          control={form.control}
-          name='readingStatus'
-        />
-
-        <Textarea
-          autosize
-          disabled={state.loading}
-          label={<InputLabel mb='xs'>Аннотация</InputLabel>}
-          minRows={4}
-          placeholder='Напишите аннотацию к книге...'
-          size='xl'
+          </Field>
+        )}
+        control={form.control}
+        name='readingStatus'
+      />
+      <Field error={annotationError} id='annotation' label='Аннотация'>
+        <textarea
           {...form.register('annotation')}
-          error={form.formState.errors.annotation?.message}
-        />
-        <TextInput
+          aria-describedby={annotationError ? 'annotation-error' : undefined}
+          aria-invalid={Boolean(annotationError)}
           disabled={state.loading}
-          label={<InputLabel mb='xs'>Дата начала чтения</InputLabel>}
-          size='xl'
-          type='date'
-          {...form.register('startedAt')}
-          error={form.formState.errors.startedAt?.message}
+          id='annotation'
+          placeholder='Напишите аннотацию к книге...'
+          rows={4}
         />
-        <TextInput
-          disabled={state.loading}
-          label={<InputLabel mb='xs'>Дата завершения чтения</InputLabel>}
-          size='xl'
-          type='date'
-          {...form.register('finishedAt')}
-          error={form.formState.errors.finishedAt?.message}
-        />
-
-        <Button loading={state.loading} mt='xl' size='xl' type='submit' variant='light'>
-          {props.action === 'add' ? 'Создать' : 'Изменить'}
-        </Button>
-      </Stack>
+      </Field>
+      <div className='two-columns'>
+        <FormInput {...inputProps} label='Дата начала чтения' name='startedAt' type='date' />
+        <FormInput {...inputProps} label='Дата завершения чтения' name='finishedAt' type='date' />
+      </div>
+      <Button loading={state.loading} size='lg' type='submit' variant='filled'>
+        {props.action === 'add' ? 'Создать' : 'Изменить'}
+      </Button>
     </form>
   );
 };
