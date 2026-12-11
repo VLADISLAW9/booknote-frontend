@@ -1,0 +1,3 @@
+extends:
+  - node_modules/@siberiacancode/lefthook/dist/lefthook.yml
+  - .lefthook/overrides.yml
