@@ -39,19 +39,43 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
       author: initialValues?.author ?? '',
       genre: initialValues?.genre ?? '',
       cover: initialValues?.cover ?? '',
-      totalPages: initialValues?.totalPages ?? 1,
+      totalPages: initialValues?.totalPages || Number.NaN,
       currentPage: initialValues?.currentPage ?? 0,
       readingStatus: initialValues?.readingStatus ?? 'Не прочитано'
     }
   });
 
+  const onReadingStatusChange = (value: string) => {
+    booksForm.setValue('readingStatus', booksFormSchema.shape.readingStatus.parse(value), {
+      shouldDirty: true,
+      shouldValidate: booksForm.formState.isSubmitted
+    });
+
+    if (action === 'edit') return;
+
+    if (value !== 'Читаю') booksForm.resetField('currentPage');
+    if (value !== 'Прочитано') booksForm.resetField('finishedAt');
+    if (value === 'Не прочитано') {
+      booksForm.resetField('totalPages');
+      booksForm.resetField('startedAt');
+    }
+  };
+
   const onSubmit = booksForm.handleSubmit(async (data) => {
     if (action === 'add') {
-      const postApiBooksMutationResponse = await postApiBooksMutation.mutateAsync({
-        body: data
-      });
+      const postApiBooksMutationResponse = await postApiBooksMutation
+        .mutateAsync({
+          body: {
+            ...data,
+            currentPage: data.readingStatus === 'Прочитано' ? data.totalPages : data.currentPage
+          }
+        })
+        .catch(() => null);
 
-      if (!postApiBooksMutationResponse.data.success) return;
+      if (!postApiBooksMutationResponse?.data.success) {
+        booksForm.setError('root', { message: 'Не удалось добавить книгу. Попробуйте ещё раз.' });
+        return;
+      }
 
       router.push(ROUTES.BOOK(postApiBooksMutationResponse.data.data.id));
     }
@@ -73,6 +97,6 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
       loading: postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending
     },
     form: booksForm,
-    functions: { onSubmit }
+    functions: { onReadingStatusChange, onSubmit }
   };
 };

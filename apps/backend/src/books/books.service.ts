@@ -90,11 +90,11 @@ export class BooksService {
   private validateCreateBookDto(dto: CreateBookDto) {
     const title = this.requiredString(dto.title, 'Title');
     const author = this.requiredString(dto.author, 'Author');
-    const genre = this.requiredString(dto.genre, 'Genre');
-    const totalPages = this.requiredPositiveInteger(dto.totalPages, 'Total pages');
+    const genre = this.optionalString(dto.genre) ?? '';
+    const totalPages = this.optionalNonNegativeInteger(dto.totalPages, 'Total pages');
     const currentPage = this.optionalNonNegativeInteger(dto.currentPage, 'Current page');
 
-    if (currentPage > totalPages) {
+    if (totalPages > 0 && currentPage > totalPages) {
       throw new BadRequestException('Current page cannot be greater than total pages');
     }
 
@@ -128,11 +128,11 @@ export class BooksService {
     }
 
     if (dto.genre !== undefined) {
-      updates.genre = this.requiredString(dto.genre, 'Genre');
+      updates.genre = this.optionalString(dto.genre) ?? '';
     }
 
     if (dto.totalPages !== undefined) {
-      updates.totalPages = this.requiredPositiveInteger(dto.totalPages, 'Total pages');
+      updates.totalPages = this.optionalNonNegativeInteger(dto.totalPages, 'Total pages');
     }
 
     if (dto.currentPage !== undefined) {
@@ -142,7 +142,7 @@ export class BooksService {
     const nextTotalPages = updates.totalPages ?? book.totalPages;
     const nextCurrentPage = updates.currentPage ?? book.currentPage;
 
-    if (nextCurrentPage > nextTotalPages) {
+    if (nextTotalPages > 0 && nextCurrentPage > nextTotalPages) {
       throw new BadRequestException('Current page cannot be greater than total pages');
     }
 
@@ -187,14 +187,6 @@ export class BooksService {
     }
 
     return value.trim();
-  }
-
-  private requiredPositiveInteger(value: unknown, fieldName: string): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
-      throw new BadRequestException(`${fieldName} must be a positive integer`);
-    }
-
-    return value;
   }
 
   private optionalNonNegativeInteger(value: unknown, fieldName: string): number {

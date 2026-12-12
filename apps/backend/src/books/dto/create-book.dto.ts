@@ -12,7 +12,7 @@ export class CreateBookDto {
   @ApiProperty({ example: 'Software Engineering' })
   genre!: string;
 
-  @ApiProperty({ example: 432, minimum: 1 })
+  @ApiProperty({ example: 432, minimum: 0, description: '0 when the page count is unknown' })
   totalPages!: number;
 
   @ApiPropertyOptional({ example: 120, minimum: 0, default: 0 })

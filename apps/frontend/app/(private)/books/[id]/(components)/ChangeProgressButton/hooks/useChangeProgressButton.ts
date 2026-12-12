@@ -27,10 +27,13 @@ export const useChangeProgressButton = ({
 
   const changeProgressForm = useForm<ChangeProgressFormValues>({
     resolver: zodResolver(
-      changeProgressFormSchema.refine((data) => data.currentPage <= totalPages, {
-        message: 'Страница не может быть больше количества страниц',
-        path: ['currentPage']
-      })
+      changeProgressFormSchema.refine(
+        (data) => totalPages === 0 || data.currentPage <= totalPages,
+        {
+          message: 'Страница не может быть больше количества страниц',
+          path: ['currentPage']
+        }
+      )
     ),
     defaultValues: { currentPage: currentPage ?? 0 }
   });

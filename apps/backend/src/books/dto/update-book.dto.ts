@@ -12,7 +12,11 @@ export class UpdateBookDto {
   @ApiPropertyOptional({ example: 'Software Engineering' })
   genre?: string;
 
-  @ApiPropertyOptional({ example: 432, minimum: 1 })
+  @ApiPropertyOptional({
+    example: 432,
+    minimum: 0,
+    description: '0 when the page count is unknown'
+  })
   totalPages?: number;
 
   @ApiPropertyOptional({ example: 120, minimum: 0 })

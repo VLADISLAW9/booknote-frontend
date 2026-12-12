@@ -43,11 +43,17 @@ export const BookItem = ({
         />
         <h2 className='truncate text-base'>{title}</h2>
         <p className='text-muted'>{author}</p>
-        <Progress aria-label={`Прогресс чтения: ${title}`} max={100} value={readingPercentage} />
+        {totalPages > 0 && (
+          <Progress aria-label={`Прогресс чтения: ${title}`} max={100} value={readingPercentage} />
+        )}
         <p className='text-[0.85rem]'>
           {readingPercentage === 100
             ? `Прочитано${finishedAtDate ? ` ${finishedAtDate}` : ''}`
-            : `${readingPercentage}% прочитано`}
+            : totalPages > 0
+              ? `${readingPercentage}% прочитано`
+              : currentPage > 0
+                ? `Текущая страница: ${currentPage}`
+                : 'Количество страниц не указано'}
         </p>
       </Glass>
     </Link>

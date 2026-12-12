@@ -71,12 +71,18 @@ const BookPage = async (props: BookPageProps) => {
       <Glass className='grid gap-4 rounded-3xl p-4.5 min-[481px]:p-6' variant='regular'>
         <h2>Прогресс чтения</h2>
         <div className='flex flex-wrap justify-between gap-2.5'>
-          <strong>{readingPercentage}% прочитано</strong>
+          {book.totalPages > 0 && <strong>{readingPercentage}% прочитано</strong>}
           <span className='text-muted'>
-            {book.currentPage} / {book.totalPages} страниц
+            {book.totalPages > 0
+              ? `${book.currentPage} / ${book.totalPages} страниц`
+              : book.currentPage > 0
+                ? `Текущая страница: ${book.currentPage}`
+                : 'Количество страниц не указано'}
           </span>
         </div>
-        <Progress aria-label='Прогресс чтения' max={100} value={readingPercentage} />
+        {book.totalPages > 0 && (
+          <Progress aria-label='Прогресс чтения' max={100} value={readingPercentage} />
+        )}
       </Glass>
       <div className='mt-4'>
         <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
@@ -89,7 +95,7 @@ const BookPage = async (props: BookPageProps) => {
         >
           <ShapesIcon aria-hidden='true' />
           <p>Жанр</p>
-          <strong>{book.genre}</strong>
+          <strong>{book.genre || 'Не указан'}</strong>
         </Glass>
         {startedAtDate && (
           <Glass
