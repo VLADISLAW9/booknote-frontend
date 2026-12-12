@@ -28,7 +28,7 @@ export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgress
           open ? features.changeProgressModal.open() : features.changeProgressModal.close()
         }
       >
-        <form noValidate className='form-stack' onSubmit={functions.onSubmit}>
+        <form noValidate className='flex flex-col gap-5.5' onSubmit={functions.onSubmit}>
           <FormInput
             control={form.control}
             disabled={state.loading}
@@ -40,7 +40,12 @@ export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgress
             step={1}
             type='number'
           />
-          <Button loading={state.loading} type='submit' variant='filled'>
+          {form.formState.errors.root?.message && (
+            <p className='text-[0.85rem] text-danger' role='alert'>
+              {form.formState.errors.root.message}
+            </p>
+          )}
+          <Button className='mt-2.5 w-full' loading={state.loading} type='submit' variant='filled'>
             Сохранить
           </Button>
         </form>

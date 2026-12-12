@@ -14,11 +14,11 @@ const AuthPage = () => {
   const [mode, setMode] = useState('login');
 
   return (
-    <section className='auth-panel'>
-      <div className='auth-mode-picker'>
+    <section className='grid gap-8'>
+      <div className='@container'>
         <SegmentedControl
           aria-label='Вход или регистрация'
-          className='auth-modes'
+          className='w-full [--lg-tab-width:50cqw]!'
           items={AUTH_MODES}
           size='lg'
           value={mode}

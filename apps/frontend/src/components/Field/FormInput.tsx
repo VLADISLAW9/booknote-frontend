@@ -51,7 +51,7 @@ export const FormInput = <T extends FieldValues>({
         }
         aria-describedby={fieldState.error ? `${id}-error` : undefined}
         aria-invalid={Boolean(fieldState.error)}
-        className='wide-input'
+        className='max-w-none!'
         id={id}
         name={field.name}
         size='lg'

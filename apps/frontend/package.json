@@ -32,10 +32,12 @@
   "devDependencies": {
     "@siberiacancode/apicraft": "^1.11.2",
     "@siberiacancode/eslint": "^2.20.0",
+    "@tailwindcss/postcss": "4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "postcss": "^8.5.15",
+    "tailwindcss": "4",
     "typescript": "^5"
   }
 }

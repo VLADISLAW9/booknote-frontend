@@ -31,20 +31,20 @@ export const BookItem = ({
     : null;
 
   return (
-    <Link className='book-link' href={ROUTES.BOOK(id)}>
-      <Glass interactive className='book-card' variant='regular'>
+    <Link className='min-w-0 rounded-3xl' href={ROUTES.BOOK(id)}>
+      <Glass interactive className='flex h-full flex-col gap-2.5 rounded-3xl p-3' variant='regular'>
         <Image
           unoptimized
           alt={title}
-          className='book-cover'
+          className='block h-[190px] w-full rounded-2xl object-cover min-[481px]:h-60'
           height={300}
           src={cover || '/book-cover.svg'}
           width={200}
         />
-        <h2 className='book-title'>{title}</h2>
-        <p className='muted'>{author}</p>
+        <h2 className='truncate text-base'>{title}</h2>
+        <p className='text-muted'>{author}</p>
         <Progress aria-label={`Прогресс чтения: ${title}`} max={100} value={readingPercentage} />
-        <p className='book-caption'>
+        <p className='text-[0.85rem]'>
           {readingPercentage === 100
             ? `Прочитано${finishedAtDate ? ` ${finishedAtDate}` : ''}`
             : `${readingPercentage}% прочитано`}

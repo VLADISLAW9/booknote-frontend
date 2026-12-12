@@ -56,54 +56,69 @@ const BookPage = async (props: BookPageProps) => {
         ]}
         aria-label='Действия с книгой'
       />
-      <div className='book-heading'>
+      <div className='my-7 grid justify-items-center gap-3 text-center'>
         <Image
           unoptimized
           alt={book.title}
-          className='detail-cover'
+          className='h-[300px] max-w-full rounded-[18px] object-cover'
           height={300}
           src={book.cover || '/book-cover.svg'}
           width={200}
         />
         <h1>{book.title}</h1>
-        <p className='muted'>{book.author}</p>
+        <p className='mt-2.5 text-muted'>{book.author}</p>
       </div>
-      <Glass className='surface progress-panel' variant='regular'>
+      <Glass className='grid gap-4 rounded-3xl p-4.5 min-[481px]:p-6' variant='regular'>
         <h2>Прогресс чтения</h2>
-        <div className='progress-summary'>
+        <div className='flex flex-wrap justify-between gap-2.5'>
           <strong>{readingPercentage}% прочитано</strong>
-          <span className='muted'>
+          <span className='text-muted'>
             {book.currentPage} / {book.totalPages} страниц
           </span>
         </div>
         <Progress aria-label='Прогресс чтения' max={100} value={readingPercentage} />
       </Glass>
-      <div className='progress-action'>
+      <div className='mt-4'>
         <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
       </div>
-      <div className='metadata-grid'>
-        <Glass className='surface metadata-card' tint='#f7dcea' variant='regular'>
+      <div className='mt-6 grid grid-cols-2 gap-4'>
+        <Glass
+          className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'
+          tint='#f7dcea'
+          variant='regular'
+        >
           <ShapesIcon aria-hidden='true' />
           <p>Жанр</p>
           <strong>{book.genre}</strong>
         </Glass>
         {startedAtDate && (
-          <Glass className='surface metadata-card' tint='#f8e3cc' variant='regular'>
+          <Glass
+            className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'
+            tint='#f8e3cc'
+            variant='regular'
+          >
             <Calendar aria-hidden='true' />
             <p>Начало</p>
             <strong>{startedAtDate}</strong>
           </Glass>
         )}
         {finishedAtDate && (
-          <Glass className='surface metadata-card' tint='#dceaf8' variant='regular'>
+          <Glass
+            className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'
+            tint='#dceaf8'
+            variant='regular'
+          >
             <Calendar aria-hidden='true' />
             <p>Завершение</p>
             <strong>{finishedAtDate}</strong>
           </Glass>
         )}
       </div>
-      <h2 className='section-title'>Аннотация</h2>
-      <Glass className='surface annotation' variant='regular'>
+      <h2 className='mt-7 mb-4'>Аннотация</h2>
+      <Glass
+        className='rounded-3xl p-4.5 wrap-anywhere whitespace-pre-wrap min-[481px]:p-6'
+        variant='regular'
+      >
         <p>{book.annotation || 'Аннотация отсутствует'}</p>
       </Glass>
     </>

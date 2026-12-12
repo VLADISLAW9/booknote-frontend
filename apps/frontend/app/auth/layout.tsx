@@ -9,8 +9,8 @@ interface AuthLayoutProps {
 export const metadata = { title: 'Booknote | Auth' };
 
 const AuthLayout = ({ children }: AuthLayoutProps) => (
-  <main className='auth-layout'>
-    <div className='auth-brand'>
+  <main className='relative mx-auto min-h-dvh w-full max-w-[480px] px-6 py-12'>
+    <div className='mb-9 grid justify-items-center gap-4.5 [&>span]:size-16 [&>span]:rounded-[20px] [&_svg]:size-10'>
       <Logotype />
       <h1>Booknote</h1>
     </div>

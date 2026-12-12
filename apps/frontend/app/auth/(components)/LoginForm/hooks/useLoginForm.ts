@@ -1,30 +1,29 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import z from 'zod';
 
 import { usePostApiAuthLoginMutation } from '@/generated/api';
 import { ROUTES } from '@/src/utils/constants';
 
-const loginFormSchema = z.object({
-  email: z.email({ message: 'Некорректный email' }).min(1, { message: 'Обязательное поле' }),
-  password: z.string().min(1, { message: 'Обязательное поле' })
-});
+import type { LoginFormValues } from '../../../constants';
 
-type LoginFormSchema = z.infer<typeof loginFormSchema>;
+import { loginFormSchema } from '../../../constants';
 
 export const useLoginForm = () => {
   const router = useRouter();
   const postAuthLoginMutation = usePostApiAuthLoginMutation();
 
-  const loginForm = useForm<LoginFormSchema>({
+  const loginForm = useForm<LoginFormValues>({
+    defaultValues: { email: '', password: '' },
     resolver: zodResolver(loginFormSchema)
   });
 
   const onSubmit = loginForm.handleSubmit(async (data) => {
-    const postAuthLoginMutationResponse = await postAuthLoginMutation.mutateAsync({ body: data });
-
-    if (!postAuthLoginMutationResponse.data.success) return;
+    const response = await postAuthLoginMutation.mutateAsync({ body: data }).catch(() => null);
+    if (!response?.data.success) {
+      loginForm.setError('root', { message: 'Не удалось войти. Проверьте почту и пароль.' });
+      return;
+    }
 
     router.push(ROUTES.BOOKS);
   });

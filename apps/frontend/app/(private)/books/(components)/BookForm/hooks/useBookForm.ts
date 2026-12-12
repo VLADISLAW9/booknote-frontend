@@ -69,7 +69,9 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
   });
 
   return {
-    state: { loading: postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending },
+    state: {
+      loading: postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending
+    },
     form: booksForm,
     functions: { onSubmit }
   };

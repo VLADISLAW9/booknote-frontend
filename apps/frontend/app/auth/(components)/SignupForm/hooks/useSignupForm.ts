@@ -1,39 +1,35 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import z from 'zod';
 
 import { usePostApiAuthRegisterMutation } from '@/generated/api';
 import { ROUTES } from '@/src/utils/constants';
 
-const signupFormSchema = z
-  .object({
-    email: z.email({ message: 'Некорректный email' }).min(1, { message: 'Обязательное поле' }),
-    name: z.string().min(1, { message: 'Обязательное поле' }),
-    password: z.string().min(1, { message: 'Обязательное поле' }),
-    confirmPassword: z.string().min(1, { message: 'Обязательное поле' })
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Пароли не совпадают',
-    path: ['confirmPassword']
-  });
+import type { SignupFormValues } from '../../../constants';
 
-type SignupFormSchema = z.infer<typeof signupFormSchema>;
+import { signupFormSchema } from '../../../constants';
 
 export const useSignupForm = () => {
   const router = useRouter();
   const postAuthRegisterMutation = usePostApiAuthRegisterMutation();
 
-  const signupForm = useForm<SignupFormSchema>({
+  const signupForm = useForm<SignupFormValues>({
+    defaultValues: { email: '', password: '', name: '', confirmPassword: '' },
     resolver: zodResolver(signupFormSchema)
   });
 
   const onSubmit = signupForm.handleSubmit(async ({ email, name, password }) => {
-    const postAuthRegisterMutationResponse = await postAuthRegisterMutation.mutateAsync({
-      body: { email, name, password }
-    });
-
-    if (!postAuthRegisterMutationResponse.data.success) return;
+    const response = await postAuthRegisterMutation
+      .mutateAsync({
+        body: { email, name, password }
+      })
+      .catch(() => null);
+    if (!response?.data.success) {
+      signupForm.setError('root', {
+        message: 'Не удалось зарегистрироваться. Проверьте данные или попробуйте позже.'
+      });
+      return;
+    }
 
     router.push(ROUTES.BOOKS);
   });

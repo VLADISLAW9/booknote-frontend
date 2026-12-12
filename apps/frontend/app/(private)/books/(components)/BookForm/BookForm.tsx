@@ -3,53 +3,59 @@
 import { Button, Select } from 'glisse';
 import { Controller } from 'react-hook-form';
 
-import type { ReadingStatus } from '@/generated/api';
-
 import { Field } from '@/src/components/Field/Field';
 import { FormInput } from '@/src/components/Field/FormInput';
 
 import type { UseBookFormParams } from './hooks';
 
+import { READING_STATUSES } from '../../(constants)';
 import { useBooksForm } from './hooks';
 
-const READING_STATUS_OPTIONS: { label: ReadingStatus; value: ReadingStatus }[] = [
-  { label: 'Читаю', value: 'Читаю' },
-  { label: 'Прочитано', value: 'Прочитано' },
-  { label: 'Не прочитано', value: 'Не прочитано' }
-];
+const READING_STATUS_OPTIONS = READING_STATUSES.map((value) => ({
+  label: value,
+  value
+}));
 
 type BookFormProps = UseBookFormParams;
 
 export const BookForm = (props: BookFormProps) => {
   const { form, functions, state } = useBooksForm(props);
-  const inputProps = { control: form.control, disabled: state.loading };
-  const annotationError = form.formState.errors.annotation?.message;
 
   return (
-    <form noValidate className='form-stack book-form' onSubmit={functions.onSubmit}>
+    <form noValidate className='flex flex-col gap-5.5' onSubmit={functions.onSubmit}>
       <h1>{props.action === 'add' ? 'Добавить книгу' : 'Изменить книгу'}</h1>
       <FormInput
-        {...inputProps}
+        control={form.control}
+        disabled={state.loading}
         label='Обложка'
         name='cover'
         placeholder='Укажите ссылку на обложку...'
       />
       <FormInput
-        {...inputProps}
+        control={form.control}
+        disabled={state.loading}
         label='Название'
         name='title'
         placeholder='Введите название книги...'
       />
       <FormInput
-        {...inputProps}
+        control={form.control}
+        disabled={state.loading}
         label='Автор'
         name='author'
         placeholder='Введите автора книги...'
       />
-      <FormInput {...inputProps} label='Жанр' name='genre' placeholder='Введите жанр книги...' />
-      <div className='two-columns'>
+      <FormInput
+        control={form.control}
+        disabled={state.loading}
+        label='Жанр'
+        name='genre'
+        placeholder='Введите жанр книги...'
+      />
+      <div className='grid gap-4 min-[481px]:grid-cols-2'>
         <FormInput
-          {...inputProps}
+          control={form.control}
+          disabled={state.loading}
           label='Всего страниц'
           min={1}
           name='totalPages'
@@ -57,7 +63,8 @@ export const BookForm = (props: BookFormProps) => {
           type='number'
         />
         <FormInput
-          {...inputProps}
+          control={form.control}
+          disabled={state.loading}
           label='Текущая страница'
           min={0}
           name='currentPage'
@@ -86,22 +93,43 @@ export const BookForm = (props: BookFormProps) => {
         control={form.control}
         name='readingStatus'
       />
-      <Field error={annotationError} id='annotation' label='Аннотация'>
+      <Field error={form.formState.errors.annotation?.message} id='annotation' label='Аннотация'>
         <textarea
+          className='w-full resize-y rounded-[18px] border border-[#91ada1] bg-white/45 p-3.5 disabled:opacity-50'
           {...form.register('annotation')}
-          aria-describedby={annotationError ? 'annotation-error' : undefined}
-          aria-invalid={Boolean(annotationError)}
           disabled={state.loading}
-          id='annotation'
           placeholder='Напишите аннотацию к книге...'
           rows={4}
         />
       </Field>
-      <div className='two-columns'>
-        <FormInput {...inputProps} label='Дата начала чтения' name='startedAt' type='date' />
-        <FormInput {...inputProps} label='Дата завершения чтения' name='finishedAt' type='date' />
+      <div className='grid gap-4 min-[481px]:grid-cols-2'>
+        <FormInput
+          control={form.control}
+          disabled={state.loading}
+          label='Дата начала чтения'
+          name='startedAt'
+          type='date'
+        />
+        <FormInput
+          control={form.control}
+          disabled={state.loading}
+          label='Дата завершения чтения'
+          name='finishedAt'
+          type='date'
+        />
       </div>
-      <Button loading={state.loading} size='lg' type='submit' variant='filled'>
+      {form.formState.errors.root?.message && (
+        <p className='text-[0.85rem] text-danger' role='alert'>
+          {form.formState.errors.root.message}
+        </p>
+      )}
+      <Button
+        className='mt-2.5 w-full'
+        loading={state.loading}
+        size='lg'
+        type='submit'
+        variant='filled'
+      >
         {props.action === 'add' ? 'Создать' : 'Изменить'}
       </Button>
     </form>

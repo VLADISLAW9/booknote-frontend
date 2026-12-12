@@ -11,9 +11,24 @@ import { Logotype } from '@/src/components';
 import { ROUTES } from '@/src/utils/constants';
 
 const NAVIGATION_ITEMS = [
-  { value: ROUTES.BOOKS, href: ROUTES.BOOKS, label: 'Библиотека', icon: <LibraryBigIcon /> },
-  { value: ROUTES.BOOK_ADD, href: ROUTES.BOOK_ADD, label: 'Добавить', icon: <PlusIcon /> },
-  { value: ROUTES.PROFILE, href: ROUTES.PROFILE, label: 'Профиль', icon: <User2Icon /> }
+  {
+    value: ROUTES.BOOKS,
+    href: ROUTES.BOOKS,
+    label: <span className='sr-only'>Библиотека</span>,
+    icon: <LibraryBigIcon />
+  },
+  {
+    value: ROUTES.BOOK_ADD,
+    href: ROUTES.BOOK_ADD,
+    label: <span className='sr-only'>Добавить</span>,
+    icon: <PlusIcon />
+  },
+  {
+    value: ROUTES.PROFILE,
+    href: ROUTES.PROFILE,
+    label: <span className='sr-only'>Профиль</span>,
+    icon: <User2Icon />
+  }
 ];
 
 interface BooksLayoutProps {
@@ -27,11 +42,15 @@ const BooksLayout = ({ children }: BooksLayoutProps) => {
     pathname === ROUTES.BOOK_ADD || pathname === ROUTES.PROFILE ? pathname : ROUTES.BOOKS;
 
   return (
-    <div className='app-shell'>
-      <header className='app-header'>
+    <div className='relative h-dvh'>
+      <header className='absolute inset-x-0 top-0 z-1 px-[max(20px,calc((100%-720px)/2))] py-5'>
         <Toolbar
           items={[
-            <Link key='brand' className='brand' href={ROUTES.BOOKS}>
+            <Link
+              key='brand'
+              className='flex items-center gap-3 text-[1.2rem] font-bold'
+              href={ROUTES.BOOKS}
+            >
               <Logotype />
               <span>Booknote</span>
             </Link>,
@@ -41,10 +60,15 @@ const BooksLayout = ({ children }: BooksLayoutProps) => {
           aria-label='Booknote'
         />
       </header>
-      <ScrollArea bar={88} className='app-scroll' foot={100}>
-        <main className='page-content'>{children}</main>
+      <ScrollArea bar={88} className='h-full' foot={100}>
+        <main className='mx-auto w-full max-w-[760px] px-4 pt-4 pb-6 min-[481px]:px-6'>
+          {children}
+        </main>
       </ScrollArea>
-      <nav aria-label='Основная навигация' className='app-navigation'>
+      <nav
+        aria-label='Основная навигация'
+        className='absolute bottom-[max(20px,env(safe-area-inset-bottom))] left-1/2 flex w-[calc(100%_-_32px)] max-w-[440px] -translate-x-1/2 justify-center'
+      >
         <TabBar
           items={NAVIGATION_ITEMS}
           link={Link}

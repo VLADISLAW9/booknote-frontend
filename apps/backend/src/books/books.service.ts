@@ -1,6 +1,7 @@
+import type { Repository } from 'typeorm';
+
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 
 import type { CreateBookDto } from './dto/create-book.dto';
 import type { GetBooksQueryDto } from './dto/get-books-query.dto';
@@ -32,20 +33,8 @@ export class BooksService {
       .where('book.userId = :userId', { userId })
       .orderBy('book.createdAt', 'DESC');
 
-    const title = this.optionalString(query.title);
-    const genre = this.optionalString(query.genre);
-
-    if (title) {
-      queryBuilder.andWhere('LOWER(book.title) LIKE :title', {
-        title: `%${title.toLowerCase()}%`
-      });
-    }
-
-    if (genre) {
-      queryBuilder.andWhere('LOWER(book.genre) LIKE :genre', {
-        genre: `%${genre.toLowerCase()}%`
-      });
-    }
+    const title = this.optionalString(query.title)?.toLowerCase();
+    const genre = this.optionalString(query.genre)?.toLowerCase();
 
     if (query.readingStatus) {
       queryBuilder.andWhere('book.readingStatus = :readingStatus', {
@@ -53,7 +42,14 @@ export class BooksService {
       });
     }
 
-    return queryBuilder.getMany();
+    const books = await queryBuilder.getMany();
+    if (!title && !genre) return books;
+
+    return books.filter(
+      (book) =>
+        (!title || book.title.toLowerCase().includes(title)) &&
+        (!genre || book.genre.toLowerCase().includes(genre))
+    );
   }
 
   async findOne(userId: string, id: string): Promise<Book> {

@@ -1,0 +1,30 @@
+'use client';
+
+import { Button } from 'glisse';
+import { useRouter } from 'next/navigation';
+import { startTransition } from 'react';
+
+interface BooksErrorProps {
+  reset: () => void;
+}
+
+const BooksError = ({ reset }: BooksErrorProps) => {
+  const router = useRouter();
+
+  return (
+    <div className='flex flex-col gap-5.5'>
+      <p role='alert'>Не удалось загрузить данные.</p>
+      <Button
+        onClick={() =>
+          startTransition(() => {
+            router.refresh();
+            reset();
+          })
+        }
+      >
+        Повторить
+      </Button>
+    </div>
+  );
+};
+export default BooksError;

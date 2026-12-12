@@ -9,7 +9,7 @@ export const LoginForm = () => {
   const { form, state, functions } = useLoginForm();
 
   return (
-    <form noValidate className='form-stack' onSubmit={functions.onSubmit}>
+    <form noValidate className='flex flex-col gap-5.5' onSubmit={functions.onSubmit}>
       <FormInput
         autoComplete='email'
         control={form.control}
@@ -30,7 +30,18 @@ export const LoginForm = () => {
         placeholder='Введите пароль'
         type='password'
       />
-      <Button loading={state.loading} size='lg' type='submit' variant='filled'>
+      {form.formState.errors.root?.message && (
+        <p className='text-[0.85rem] text-danger' role='alert'>
+          {form.formState.errors.root.message}
+        </p>
+      )}
+      <Button
+        className='mt-2.5 w-full'
+        loading={state.loading}
+        size='lg'
+        type='submit'
+        variant='filled'
+      >
         Войти
       </Button>
     </form>

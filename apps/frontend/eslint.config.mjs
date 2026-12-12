@@ -12,4 +12,7 @@ export default eslint({
   typescript: true,
   react: true,
   nextjs: true
+}).append({
+  files: ['src/utils/api/instance.ts'],
+  rules: { 'node/prefer-global/process': ['error', 'always'] }
 });

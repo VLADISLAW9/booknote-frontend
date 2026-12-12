@@ -1,3 +1,3 @@
 export * from './BookForm/BookForm';
 export * from './BookItem/BookItem';
-export * from './SearchInput/SearchInput';
+export * from './BookSearchInput/BookSearchInput';

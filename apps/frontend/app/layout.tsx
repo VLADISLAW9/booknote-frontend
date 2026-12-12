@@ -15,7 +15,11 @@ interface RootLayoutProps {
 const RootLayout = ({ children }: RootLayoutProps) => (
   <html data-theme='light' lang='ru'>
     <body>
-      <div aria-hidden='true' className='app-backdrop' data-glisse-backdrop='' />
+      <div
+        aria-hidden='true'
+        className='pointer-events-none fixed inset-0 bg-backdrop'
+        data-glisse-backdrop=''
+      />
       <Provider>{children}</Provider>
     </body>
   </html>

@@ -36,12 +36,19 @@ export const useChangeProgressButton = ({
   });
 
   const onSubmit = changeProgressForm.handleSubmit(async ({ currentPage }) => {
-    const patchApiBookByIdMutationResponse = await patchApiBookByIdMutation.mutateAsync({
-      body: { currentPage },
-      path: { id: params.id }
-    });
+    const patchApiBookByIdMutationResponse = await patchApiBookByIdMutation
+      .mutateAsync({
+        body: { currentPage },
+        path: { id: params.id }
+      })
+      .catch(() => null);
 
-    if (!patchApiBookByIdMutationResponse.data.success) return;
+    if (!patchApiBookByIdMutationResponse?.data.success) {
+      changeProgressForm.setError('root', {
+        message: 'Не удалось обновить прогресс. Попробуйте ещё раз.'
+      });
+      return;
+    }
 
     changeProgressModal.close();
     router.refresh();

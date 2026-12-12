@@ -2,38 +2,44 @@ import type { ReadingStatus } from '@/generated/api';
 
 import { getApiBooks } from '@/generated/api';
 
-import { BookItem, SearchInput } from './(components)';
-
-const READING_STATUSES: string[] = ['Не прочитано', 'Прочитано', 'Читаю'];
-
-const isReadingStatus = (value?: string): value is ReadingStatus =>
-  value !== undefined && READING_STATUSES.includes(value);
+import { BookItem, BookSearchInput } from './(components)';
 
 interface BooksPageProps {
   searchParams: Promise<{
-    readingStatus?: string;
+    readingStatus?: ReadingStatus;
     title?: string;
   }>;
 }
 
 const BooksPage = async ({ searchParams }: BooksPageProps) => {
-  const params = await searchParams;
+  const { readingStatus, title } = await searchParams;
 
   const getApiBooksResponse = await getApiBooks({
     query: {
-      readingStatus: isReadingStatus(params.readingStatus) ? params.readingStatus : undefined,
-      title: params.title?.trim() || undefined
+      readingStatus,
+      title: title?.trim()
     }
   });
 
-  const books = getApiBooksResponse.data.success ? getApiBooksResponse.data.data : [];
+  if (!getApiBooksResponse.data.success) {
+    throw new Error('Не удалось загрузить библиотеку');
+  }
+
+  const books = getApiBooksResponse.data.data;
 
   return (
     <>
       <h1>Ваша библиотека</h1>
-      <p className='muted'>Обретение покоя на страницах {books.length} книг</p>
-      <SearchInput />
-      <div className='book-grid'>
+      <p className='mt-2.5 text-muted'>Обретение покоя на страницах {books.length} книг</p>
+      <BookSearchInput />
+      {!books.length && (
+        <p role='status'>
+          {title?.trim() || readingStatus
+            ? 'По этим условиям книг не найдено.'
+            : 'Библиотека пока пуста. Добавьте первую книгу.'}
+        </p>
+      )}
+      <div className='mt-7 grid grid-cols-2 gap-3 min-[481px]:gap-5'>
         {books.map((book) => (
           <BookItem
             key={book.id}
