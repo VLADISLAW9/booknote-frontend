@@ -1,10 +1,9 @@
-import { Glass, Progress, Toolbar } from 'glisse';
+import { Glass, Progress } from 'glisse';
 import { Calendar, ShapesIcon } from 'lucide-react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { getApiBookById } from '@/generated/api';
-import { ROUTES } from '@/src/utils/constants';
 
 import { getReadingPercentage } from '../(helpers)';
 import { ChangeProgressButton } from './(components)/ChangeProgressButton/ChangeProgressButton';
@@ -48,15 +47,7 @@ const BookPage = async (props: BookPageProps) => {
 
   return (
     <>
-      <Toolbar
-        items={[
-          [{ label: 'Назад', href: ROUTES.BOOKS }],
-          'spacer',
-          [{ label: 'Изменить', href: ROUTES.BOOK_EDIT(book.id) }]
-        ]}
-        aria-label='Действия с книгой'
-      />
-      <div className='my-7 grid justify-items-center gap-3 text-center'>
+      <div className='grid justify-items-center gap-3 pb-6 text-center'>
         <Image
           unoptimized
           alt={book.title}
@@ -83,10 +74,10 @@ const BookPage = async (props: BookPageProps) => {
         {book.totalPages > 0 && (
           <Progress aria-label='Прогресс чтения' max={100} value={readingPercentage} />
         )}
+        <div>
+          <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
+        </div>
       </Glass>
-      <div className='mt-4'>
-        <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
-      </div>
       <div className='mt-6 grid grid-cols-2 gap-4'>
         <Glass
           className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'

@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react';
 
 import { ScrollArea, TabBar, Toolbar } from 'glisse';
-import { LibraryBigIcon, PlusIcon, User2Icon } from 'lucide-react';
+import { LibraryBigIcon, Pencil, PlusIcon, User2Icon } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 
 import { Logotype } from '@/src/components';
 import { ROUTES } from '@/src/utils/constants';
@@ -37,6 +37,9 @@ interface BooksLayoutProps {
 
 const BooksLayout = ({ children }: BooksLayoutProps) => {
   const pathname = usePathname();
+  const params = useParams<{ id?: string }>();
+  const bookId = params.id && pathname === ROUTES.BOOK(params.id) ? params.id : undefined;
+  const isBookEdit = params.id && pathname === ROUTES.BOOK_EDIT(params.id);
   const router = useRouter();
   const activeTab =
     pathname === ROUTES.BOOK_ADD || pathname === ROUTES.PROFILE ? pathname : ROUTES.BOOKS;
@@ -54,14 +57,26 @@ const BooksLayout = ({ children }: BooksLayoutProps) => {
               <Logotype />
               <span>Booknote</span>
             </Link>,
-            'spacer',
-            [{ label: 'Профиль', icon: <User2Icon />, href: ROUTES.PROFILE }]
+            ...(bookId
+              ? [
+                  'spacer' as const,
+                  [
+                    {
+                      label: 'Редактировать книгу',
+                      icon: <Pencil />,
+                      href: ROUTES.BOOK_EDIT(bookId)
+                    }
+                  ]
+                ]
+              : [])
           ]}
           aria-label='Booknote'
         />
       </header>
       <ScrollArea bar={88} className='h-full' foot={100}>
-        <main className='mx-auto w-full max-w-[760px] px-4 pt-4 pb-6 min-[481px]:px-6'>
+        <main
+          className={`mx-auto w-full max-w-[760px] px-4 pb-6 min-[481px]:px-6 ${isBookEdit ? 'pt-0' : 'pt-4'}`}
+        >
           {children}
         </main>
       </ScrollArea>

@@ -1,6 +1,6 @@
 'use client';
 
-import { SearchField, SegmentedControl } from 'glisse';
+import { Button, SearchField } from 'glisse';
 
 import { READING_STATUSES } from '../../(constants)';
 import { useBookSearchInput } from './hooks/useBookSearchInput';
@@ -12,6 +12,7 @@ const READING_STATUS_FILTERS = [
 
 export const BookSearchInput = () => {
   const { state, functions } = useBookSearchInput();
+  const activeStatus = READING_STATUSES.find((status) => status === state.status) ?? '';
 
   return (
     <div className='mt-6.5 grid gap-4.5'>
@@ -23,17 +24,24 @@ export const BookSearchInput = () => {
         value={state.title}
         onValueChange={functions.onTitleUpdate}
       />
-      <div className='-m-1 overflow-x-auto p-1'>
-        <div className='@container min-w-[480px]'>
-          <SegmentedControl
-            value={READING_STATUSES.find((status) => status === state.status) ?? ''}
-            aria-label='Статус чтения'
-            className='w-full [--lg-tab-width:25cqw]!'
-            items={READING_STATUS_FILTERS}
+      <div
+        aria-label='Статус чтения'
+        className='grid grid-cols-2 gap-2 min-[481px]:grid-cols-4'
+        role='group'
+      >
+        {READING_STATUS_FILTERS.map((filter) => (
+          <Button
+            key={filter.value}
+            aria-pressed={activeStatus === filter.value}
+            className='w-full'
             size='lg'
-            onValueChange={functions.onReadingStatusUpdate}
-          />
-        </div>
+            type='button'
+            variant={activeStatus === filter.value ? 'filled' : 'glass'}
+            onClick={() => functions.onReadingStatusUpdate(filter.value)}
+          >
+            {filter.label}
+          </Button>
+        ))}
       </div>
     </div>
   );

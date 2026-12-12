@@ -1,7 +1,6 @@
 'use client';
 
 import { Button, Modal } from 'glisse';
-import { EditIcon } from 'lucide-react';
 
 import { FormInput } from '@/src/components/Field/FormInput';
 
@@ -17,8 +16,8 @@ export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgress
 
   return (
     <>
-      <Button icon={<EditIcon />} size='lg' onClick={features.changeProgressModal.open}>
-        Изменить прогресс
+      <Button size='lg' onClick={features.changeProgressModal.open}>
+        Обновить
       </Button>
       <Modal
         open={features.changeProgressModal.opened}
