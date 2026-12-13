@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import type { Repository } from 'typeorm';
+
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 
 import type { CreateUserInput, PublicUser } from './user.entity';
 
@@ -19,6 +20,11 @@ export class UsersService {
     return this.usersRepository.save(user);
   }
 
+  async deleteAccount(id: string, passwordHash: string): Promise<boolean> {
+    const result = await this.usersRepository.delete({ id, passwordHash });
+    return Boolean(result.affected);
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -27,6 +33,14 @@ export class UsersService {
 
   async findById(id: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { id } });
+  }
+
+  async updateProfile(id: string, profile: Pick<User, 'avatarUrl' | 'name'>): Promise<PublicUser> {
+    await this.usersRepository.update(id, profile);
+    const user = await this.findById(id);
+    if (!user) throw new UnauthorizedException('User no longer exists');
+
+    return this.toPublicUser(user);
   }
 
   toPublicUser(user: User): PublicUser {

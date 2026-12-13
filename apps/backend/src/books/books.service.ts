@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import type { CreateBookDto } from './dto/create-book.dto';
 import type { GetBooksQueryDto } from './dto/get-books-query.dto';
+import type { ImportBookDto, ImportBooksDto } from './dto/import-books.dto';
 import type { UpdateBookDto } from './dto/update-book.dto';
 
 import { Book } from './book.entity';
@@ -25,6 +26,31 @@ export class BooksService {
     });
 
     return this.booksRepository.save(book);
+  }
+
+  async importBooks(userId: string, dto: ImportBooksDto) {
+    if (dto?.version !== 1 || !Array.isArray(dto.books)) {
+      throw new BadRequestException('Нужен JSON-файл библиотеки Booknote версии 1');
+    }
+
+    const books = dto.books.map((entry, index) => {
+      try {
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+          throw new BadRequestException('Ожидались данные книги');
+        }
+
+        return this.booksRepository.create({
+          ...this.validateCreateBookDto(entry),
+          userId
+        });
+      } catch (error) {
+        if (!(error instanceof BadRequestException)) throw error;
+        throw new BadRequestException(`Книга №${index + 1}: ${error.message}`);
+      }
+    });
+
+    await this.booksRepository.save(books);
+    return { importedCount: books.length };
   }
 
   async findAll(userId: string, query: GetBooksQueryDto): Promise<Book[]> {
@@ -87,7 +113,7 @@ export class BooksService {
     return this.booksRepository.save(book);
   }
 
-  private validateCreateBookDto(dto: CreateBookDto) {
+  private validateCreateBookDto(dto: ImportBookDto) {
     const title = this.requiredString(dto.title, 'Title');
     const author = this.requiredString(dto.author, 'Author');
     const genre = this.optionalString(dto.genre) ?? '';

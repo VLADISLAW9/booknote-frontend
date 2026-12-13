@@ -37,6 +37,7 @@ export class BookResponseDto {
 
   @ApiPropertyOptional({
     example: 'Book about software architecture.',
+    type: String,
     nullable: true
   })
   annotation!: string | null;

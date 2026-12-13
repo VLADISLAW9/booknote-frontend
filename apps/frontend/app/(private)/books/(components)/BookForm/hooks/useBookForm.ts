@@ -54,11 +54,7 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
     if (action === 'edit') return;
 
     if (value !== 'Читаю') booksForm.resetField('currentPage');
-    if (value !== 'Прочитано') booksForm.resetField('finishedAt');
-    if (value === 'Не прочитано') {
-      booksForm.resetField('totalPages');
-      booksForm.resetField('startedAt');
-    }
+    if (value === 'Не прочитано') booksForm.resetField('totalPages');
   };
 
   const onSubmit = booksForm.handleSubmit(async (data) => {

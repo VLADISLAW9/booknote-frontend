@@ -10,6 +10,9 @@ export class PublicUserResponseDto {
   @ApiProperty({ example: 'Reader Name' })
   name!: string;
 
+  @ApiProperty({ type: String, nullable: true })
+  avatarUrl!: string | null;
+
   @ApiProperty({
     example: '2026-06-06T10:00:00.000Z',
     format: 'date-time'

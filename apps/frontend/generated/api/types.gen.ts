@@ -6,6 +6,7 @@ export interface ApiErrorResponseDto {
 }
 
 export interface PublicUserResponseDto {
+  avatarUrl: string | null;
   createdAt: string;
   email: string;
   id: string;
@@ -25,6 +26,11 @@ export interface RegisterDto {
 export interface LoginDto {
   email: string;
   password: string;
+}
+
+export interface UpdateProfileDto {
+  avatarUrl: string | null;
+  name: string;
 }
 
 export type ReadingStatus = 'Не прочитано' | 'Прочитано' | 'Читаю';
@@ -56,7 +62,32 @@ export interface UpdateBookDto {
   readingStatus?: ReadingStatus;
   startedAt?: string | null;
   title?: string;
+  /**
+   * 0 when the page count is unknown
+   */
   totalPages?: number;
+}
+
+export interface ImportBooksResponseDto {
+  importedCount: number;
+}
+
+export interface ImportBookDto {
+  annotation?: string | null;
+  author: string;
+  cover?: string | null;
+  currentPage?: number | null;
+  finishedAt?: string | null;
+  genre?: string | null;
+  readingStatus?: 'Не прочитано' | 'Прочитано' | 'Читаю';
+  startedAt?: string | null;
+  title: string;
+  totalPages?: number | null;
+}
+
+export interface ImportBooksDto {
+  books: Array<ImportBookDto>;
+  version: 1;
 }
 
 export interface CreateBookDto {
@@ -69,6 +100,9 @@ export interface CreateBookDto {
   readingStatus?: ReadingStatus;
   startedAt?: string;
   title: string;
+  /**
+   * 0 when the page count is unknown
+   */
   totalPages: number;
 }
 
@@ -199,6 +233,38 @@ export interface AuthControllerLogoutResponses {
 export type AuthControllerLogoutResponse =
   AuthControllerLogoutResponses[keyof AuthControllerLogoutResponses];
 
+export interface AuthControllerDeleteAccountData {
+  body: LoginDto;
+  path?: never;
+  query?: never;
+  url: '/api/auth/me';
+}
+
+export interface AuthControllerDeleteAccountErrors {
+  /**
+   * Session or account credentials are invalid.
+   */
+  401: ApiErrorResponseDto & {
+    error?: string;
+  };
+}
+
+export type AuthControllerDeleteAccountError =
+  AuthControllerDeleteAccountErrors[keyof AuthControllerDeleteAccountErrors];
+
+export interface AuthControllerDeleteAccountResponses {
+  /**
+   * Account deleted and auth cookies cleared.
+   */
+  200: {
+    success: true;
+    data: unknown;
+  };
+}
+
+export type AuthControllerDeleteAccountResponse =
+  AuthControllerDeleteAccountResponses[keyof AuthControllerDeleteAccountResponses];
+
 export interface AuthControllerMeData {
   body?: never;
   path?: never;
@@ -228,6 +294,26 @@ export interface AuthControllerMeResponses {
 }
 
 export type AuthControllerMeResponse = AuthControllerMeResponses[keyof AuthControllerMeResponses];
+
+export interface AuthControllerUpdateProfileData {
+  body: UpdateProfileDto;
+  path?: never;
+  query?: never;
+  url: '/api/auth/me';
+}
+
+export interface AuthControllerUpdateProfileResponses {
+  /**
+   * Updated profile returned.
+   */
+  200: {
+    success: true;
+    data: PublicUserResponseDto;
+  };
+}
+
+export type AuthControllerUpdateProfileResponse =
+  AuthControllerUpdateProfileResponses[keyof AuthControllerUpdateProfileResponses];
 
 export interface BooksControllerFindAllData {
   body?: never;
@@ -407,6 +493,38 @@ export interface BooksControllerUpdateResponses {
 
 export type BooksControllerUpdateResponse =
   BooksControllerUpdateResponses[keyof BooksControllerUpdateResponses];
+
+export interface BooksControllerImportBooksData {
+  body: ImportBooksDto;
+  path?: never;
+  query?: never;
+  url: '/api/books/import';
+}
+
+export interface BooksControllerImportBooksErrors {
+  /**
+   * Invalid library backup.
+   */
+  400: ApiErrorResponseDto & {
+    error?: string;
+  };
+}
+
+export type BooksControllerImportBooksError =
+  BooksControllerImportBooksErrors[keyof BooksControllerImportBooksErrors];
+
+export interface BooksControllerImportBooksResponses {
+  /**
+   * Books imported.
+   */
+  201: {
+    success: true;
+    data: ImportBooksResponseDto;
+  };
+}
+
+export type BooksControllerImportBooksResponse =
+  BooksControllerImportBooksResponses[keyof BooksControllerImportBooksResponses];
 
 export interface ClientOptions {
   baseUrl: string;

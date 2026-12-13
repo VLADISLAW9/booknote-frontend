@@ -6,12 +6,12 @@ import {
 } from '@nestjs/common';
 
 import type { User } from '../users/user.entity';
+import type { UsersService } from '../users/users.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
-
-import { UsersService } from '../users/users.service';
-import { JwtService } from './jwt.service';
-import { PasswordService } from './password.service';
+import type { UpdateProfileDto } from './dto/update-profile.dto';
+import type { JwtService } from './jwt.service';
+import type { PasswordService } from './password.service';
 
 @Injectable()
 export class AuthService {
@@ -58,6 +58,44 @@ export class AuthService {
     }
 
     return this.createAuthResponse(user);
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const name = typeof dto?.name === 'string' ? dto.name.trim() : '';
+    if (!name || name.length > 100) throw new BadRequestException('Укажите имя до 100 символов');
+
+    if (dto.avatarUrl === null) {
+      return this.usersService.updateProfile(userId, { name, avatarUrl: null });
+    }
+    if (typeof dto.avatarUrl !== 'string')
+      throw new BadRequestException('Укажите ссылку на аватар');
+
+    const url = URL.parse(dto.avatarUrl.trim());
+    if (
+      !url ||
+      !['http:', 'https:'].includes(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.href.length > 2048
+    ) {
+      throw new BadRequestException('Укажите ссылку на аватар с HTTP или HTTPS');
+    }
+
+    return this.usersService.updateProfile(userId, { name, avatarUrl: url.href });
+  }
+
+  async deleteAccount(userId: string, dto: LoginDto): Promise<void> {
+    this.validateLoginDto(dto);
+    const user = await this.usersService.findById(userId);
+
+    if (
+      !user ||
+      user.email !== dto.email.trim().toLowerCase() ||
+      !(await this.passwordService.verify(dto.password, user.passwordHash)) ||
+      !(await this.usersService.deleteAccount(user.id, user.passwordHash))
+    ) {
+      throw new UnauthorizedException('Неверный email или пароль');
+    }
   }
 
   async refresh(refreshToken: string | null) {

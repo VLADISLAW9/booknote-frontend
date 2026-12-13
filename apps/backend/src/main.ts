@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { json } from 'express';
 import process from 'node:process';
 
 import { AppModule } from './app.module';
@@ -8,6 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');
+  app.use('/api/books/import', json({ limit: '5mb' }));
 
   app.enableCors({
     origin: [process.env.FRONTEND_ORIGIN || 'http://localhost:3000'],

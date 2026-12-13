@@ -31,19 +31,21 @@ export class UpdateBookDto {
 
   @ApiPropertyOptional({
     example: 'https://example.com/cover.jpg',
+    type: String,
     nullable: true
   })
   cover?: string | null;
 
   @ApiPropertyOptional({
     example: 'Book about software architecture.',
+    type: String,
     nullable: true
   })
   annotation?: string | null;
 
-  @ApiPropertyOptional({ example: '2026-06-01', nullable: true })
+  @ApiPropertyOptional({ example: '2026-06-01', type: String, nullable: true })
   startedAt?: string | null;
 
-  @ApiPropertyOptional({ example: '2026-06-30', nullable: true })
+  @ApiPropertyOptional({ example: '2026-06-30', type: String, nullable: true })
   finishedAt?: string | null;
 }

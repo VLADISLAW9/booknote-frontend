@@ -16,17 +16,19 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request';
+import type { BooksService } from './books.service';
+import type { CreateBookDto } from './dto/create-book.dto';
+import type { GetBooksQueryDto } from './dto/get-books-query.dto';
+import type { ImportBooksDto } from './dto/import-books.dto';
+import type { UpdateBookDto } from './dto/update-book.dto';
 
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import {
   ApiWrappedErrorResponse,
   ApiWrappedSuccessResponse
 } from '../common/swagger/api-response.decorators';
-import { BooksService } from './books.service';
 import { BookResponseDto } from './dto/book-response.dto';
-import { CreateBookDto } from './dto/create-book.dto';
-import { GetBooksQueryDto } from './dto/get-books-query.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
+import { ImportBooksResponseDto } from './dto/import-books.dto';
 
 @ApiTags('Books')
 @ApiBearerAuth()
@@ -125,6 +127,23 @@ export class BooksController {
     }
 
     return this.booksService.update(user.id, id, dto);
+  }
+
+  @ApiOperation({ summary: 'Import books into the current user library' })
+  @ApiWrappedSuccessResponse({
+    status: 201,
+    description: 'Books imported.',
+    type: ImportBooksResponseDto
+  })
+  @ApiWrappedErrorResponse({
+    status: 400,
+    description: 'Invalid library backup.',
+    example: 'Нужен JSON-файл библиотеки Booknote версии 1'
+  })
+  @Post('import')
+  importBooks(@Body() dto: ImportBooksDto, @Req() request: AuthenticatedRequest) {
+    if (!request.user) throw new UnauthorizedException('User is not authenticated');
+    return this.booksService.importBooks(request.user.id, dto);
   }
 
   @ApiOperation({ summary: 'Add a book to current user library' })

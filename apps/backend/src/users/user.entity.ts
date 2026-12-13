@@ -13,6 +13,9 @@ export class User {
   @Column()
   name!: string;
 
+  @Column({ type: 'text', nullable: true })
+  avatarUrl!: string | null;
+
   @Column()
   passwordHash!: string;
 

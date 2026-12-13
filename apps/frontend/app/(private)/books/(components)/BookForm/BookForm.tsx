@@ -1,7 +1,9 @@
 'use client';
 
+import { useDebounceValue } from '@siberiacancode/reactuse';
 import { Button, Select } from 'glisse';
 import Image from 'next/image';
+import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 
 import { Field } from '@/src/components/Field/Field';
@@ -24,25 +26,54 @@ export const BookForm = (props: BookFormProps) => {
 
   const readingStatus = useWatch({ control: form.control, name: 'readingStatus' });
   const cover = useWatch({ control: form.control, name: 'cover' }).trim();
+  const debouncedCover = useDebounceValue(cover, 350);
+  const [failedCover, setFailedCover] = useState<string>();
+  const isCoverUrl = /^https?:\/\//i.test(debouncedCover) && URL.canParse(debouncedCover);
+  const isLocalCover = /^\/(?![/\\])/.test(debouncedCover);
+  const previewSrc =
+    cover && (isCoverUrl || isLocalCover) && debouncedCover !== failedCover
+      ? debouncedCover
+      : '/book-cover.svg';
   const isEditing = props.action === 'edit';
   const showReadingFields = isEditing || readingStatus !== 'Не прочитано';
   const showCurrentPage = isEditing || readingStatus === 'Читаю';
-  const showFinishedAt = isEditing || readingStatus === 'Прочитано';
 
   return (
     <form noValidate className='flex flex-col gap-5.5' onSubmit={functions.onSubmit}>
       <h1>{props.action === 'add' ? 'Добавить книгу' : 'Изменить книгу'}</h1>
+      <div className='grid gap-4'>
+        <Image
+          unoptimized
+          alt={previewSrc === '/book-cover.svg' ? 'Стандартная обложка' : 'Предпросмотр обложки'}
+          className='h-[300px] w-[200px] max-w-full justify-self-center rounded-[18px] object-cover'
+          height={300}
+          referrerPolicy='no-referrer'
+          src={previewSrc}
+          width={200}
+          onError={() => setFailedCover(previewSrc)}
+        />
+        <FormInput
+          clearable
+          control={form.control}
+          disabled={state.loading}
+          label='Ссылка на обложку'
+          name='cover'
+          placeholder='https://…'
+        />
+      </div>
       <FormInput
+        required
         control={form.control}
         disabled={state.loading}
-        label='Название'
+        label='Название *'
         name='title'
         placeholder='Введите название книги...'
       />
       <FormInput
+        required
         control={form.control}
         disabled={state.loading}
-        label='Автор'
+        label='Автор *'
         name='author'
         placeholder='Введите автора книги...'
       />
@@ -68,50 +99,46 @@ export const BookForm = (props: BookFormProps) => {
         name='readingStatus'
       />
       {showReadingFields && (
-        <>
-          <div className='grid gap-4 min-[481px]:grid-cols-2'>
+        <div className='grid gap-4 min-[481px]:grid-cols-2'>
+          <FormInput
+            control={form.control}
+            disabled={state.loading}
+            label='Всего страниц'
+            min={0}
+            name='totalPages'
+            placeholder='Если известно'
+            step={1}
+            type='number'
+          />
+          {showCurrentPage && (
             <FormInput
               control={form.control}
               disabled={state.loading}
-              label='Всего страниц'
+              label='Текущая страница'
               min={0}
-              name='totalPages'
-              placeholder='Если известно'
+              name='currentPage'
               step={1}
               type='number'
             />
-            {showCurrentPage && (
-              <FormInput
-                control={form.control}
-                disabled={state.loading}
-                label='Текущая страница'
-                min={0}
-                name='currentPage'
-                step={1}
-                type='number'
-              />
-            )}
-          </div>
-          <div className='grid gap-4 min-[481px]:grid-cols-2'>
-            <FormInput
-              control={form.control}
-              disabled={state.loading}
-              label='Дата начала чтения'
-              name='startedAt'
-              type='date'
-            />
-            {showFinishedAt && (
-              <FormInput
-                control={form.control}
-                disabled={state.loading}
-                label='Дата завершения чтения'
-                name='finishedAt'
-                type='date'
-              />
-            )}
-          </div>
-        </>
+          )}
+        </div>
       )}
+      <div className='grid gap-3 min-[380px]:grid-cols-2'>
+        <FormInput
+          control={form.control}
+          disabled={state.loading}
+          label='Начало чтения'
+          name='startedAt'
+          type='date'
+        />
+        <FormInput
+          control={form.control}
+          disabled={state.loading}
+          label='Завершение чтения'
+          name='finishedAt'
+          type='date'
+        />
+      </div>
       <FormInput
         control={form.control}
         disabled={state.loading}
@@ -119,27 +146,6 @@ export const BookForm = (props: BookFormProps) => {
         name='genre'
         placeholder='Введите жанр книги...'
       />
-      <FormInput
-        control={form.control}
-        disabled={state.loading}
-        label='Обложка'
-        name='cover'
-        placeholder='Укажите ссылку на обложку...'
-      />
-      {/^https?:\/\//i.test(cover) && (
-        <Image
-          unoptimized
-          key={cover}
-          alt='Предпросмотр обложки'
-          className='h-28 w-20 rounded-lg object-cover'
-          height={112}
-          src={cover}
-          width={80}
-          onError={(event) => {
-            event.currentTarget.hidden = true;
-          }}
-        />
-      )}
       <Field error={form.formState.errors.annotation?.message} id='annotation' label='Аннотация'>
         <textarea
           className='w-full resize-y rounded-[18px] border border-[#91ada1] bg-white/45 p-3.5 disabled:opacity-50'

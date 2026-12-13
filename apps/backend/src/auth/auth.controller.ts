@@ -3,8 +3,10 @@ import type { Request, Response } from 'express';
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
+  Patch,
   Post,
   Req,
   Res,
@@ -14,6 +16,10 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import process from 'node:process';
 
+import type { AuthService } from './auth.service';
+import type { LoginDto } from './dto/login.dto';
+import type { RegisterDto } from './dto/register.dto';
+import type { UpdateProfileDto } from './dto/update-profile.dto';
 import type { AuthenticatedRequest } from './types/authenticated-request';
 
 import {
@@ -21,10 +27,7 @@ import {
   ApiWrappedSuccessResponse
 } from '../common/swagger/api-response.decorators';
 import { extractCookieValue } from './auth-cookie';
-import { AuthService } from './auth.service';
 import { AuthResponseDto, PublicUserResponseDto } from './dto/auth-response.dto';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @ApiTags('Auth')
@@ -146,6 +149,44 @@ export class AuthController {
     }
 
     return user;
+  }
+
+  @ApiBearerAuth()
+  @ApiCookieAuth('accessToken')
+  @ApiOperation({ summary: 'Update the current user profile' })
+  @ApiWrappedSuccessResponse({
+    status: 200,
+    description: 'Updated profile returned.',
+    type: PublicUserResponseDto
+  })
+  @UseGuards(JwtAuthGuard)
+  @Patch('me')
+  updateProfile(@Req() request: AuthenticatedRequest, @Body() dto: UpdateProfileDto) {
+    return this.authService.updateProfile(this.me(request).id, dto);
+  }
+
+  @ApiBearerAuth()
+  @ApiCookieAuth('accessToken')
+  @ApiOperation({ summary: 'Delete the current account and its books' })
+  @ApiWrappedSuccessResponse({
+    status: 200,
+    description: 'Account deleted and auth cookies cleared.',
+    nullable: true
+  })
+  @ApiWrappedErrorResponse({
+    status: 401,
+    description: 'Session or account credentials are invalid.',
+    example: 'Неверный email или пароль'
+  })
+  @UseGuards(JwtAuthGuard)
+  @Delete('me')
+  async deleteAccount(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) response: Response
+  ) {
+    await this.authService.deleteAccount(this.me(request).id, dto);
+    return this.logout(response);
   }
 
   private setRefreshTokenCookie(response: Response, refreshToken: string): void {
