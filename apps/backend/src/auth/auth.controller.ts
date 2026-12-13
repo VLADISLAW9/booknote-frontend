@@ -16,10 +16,6 @@ import {
 import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import process from 'node:process';
 
-import type { AuthService } from './auth.service';
-import type { LoginDto } from './dto/login.dto';
-import type { RegisterDto } from './dto/register.dto';
-import type { UpdateProfileDto } from './dto/update-profile.dto';
 import type { AuthenticatedRequest } from './types/authenticated-request';
 
 import {
@@ -27,7 +23,11 @@ import {
   ApiWrappedSuccessResponse
 } from '../common/swagger/api-response.decorators';
 import { extractCookieValue } from './auth-cookie';
+import { AuthService } from './auth.service';
 import { AuthResponseDto, PublicUserResponseDto } from './dto/auth-response.dto';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @ApiTags('Auth')

@@ -16,19 +16,18 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request';
-import type { BooksService } from './books.service';
-import type { CreateBookDto } from './dto/create-book.dto';
-import type { GetBooksQueryDto } from './dto/get-books-query.dto';
-import type { ImportBooksDto } from './dto/import-books.dto';
-import type { UpdateBookDto } from './dto/update-book.dto';
 
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import {
   ApiWrappedErrorResponse,
   ApiWrappedSuccessResponse
 } from '../common/swagger/api-response.decorators';
+import { BooksService } from './books.service';
 import { BookResponseDto } from './dto/book-response.dto';
-import { ImportBooksResponseDto } from './dto/import-books.dto';
+import { CreateBookDto } from './dto/create-book.dto';
+import { GetBooksQueryDto } from './dto/get-books-query.dto';
+import { ImportBooksDto, ImportBooksResponseDto } from './dto/import-books.dto';
+import { UpdateBookDto } from './dto/update-book.dto';
 
 @ApiTags('Books')
 @ApiBearerAuth()

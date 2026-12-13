@@ -6,12 +6,13 @@ import {
 } from '@nestjs/common';
 
 import type { User } from '../users/user.entity';
-import type { UsersService } from '../users/users.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
-import type { JwtService } from './jwt.service';
-import type { PasswordService } from './password.service';
+
+import { UsersService } from '../users/users.service';
+import { JwtService } from './jwt.service';
+import { PasswordService } from './password.service';
 
 @Injectable()
 export class AuthService {
