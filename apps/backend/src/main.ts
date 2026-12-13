@@ -10,6 +10,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
   app.use('/api/books/import', json({ limit: '5mb' }));
+  app.use(json());
 
   app.enableCors({
     origin: [process.env.FRONTEND_ORIGIN || 'http://localhost:3000'],

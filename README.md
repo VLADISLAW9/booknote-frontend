@@ -72,7 +72,8 @@ The API listens on port 8000 and accepts browser requests from
 
 SQLite files and secrets are ignored by Git. The backend does not automatically
 load `.env` files; pass variables through the shell or your deployment platform.
-The frontend currently targets `http://localhost:8000` in its API client.
+For local development, create `apps/frontend/.env.local` with
+`NEXT_PUBLIC_API_URL=http://localhost:8000`.
 
 ## Deployment
 
@@ -81,3 +82,59 @@ with `yarn turbo run build --filter=booknote-frontend` (or `booknote-backend`).
 The production entry points are `yarn workspace booknote-frontend start:prod`
 and `yarn workspace booknote-backend start:prod`. Applications can deploy
 independently; install dependencies using the root manifest and lockfile.
+
+### Docker Compose
+
+From the repository root, run `docker compose up --build --remove-orphans` and open
+http://localhost:3000/auth. Next.js forwards `/api/*` to NestJS over the
+Compose network. Compose sets `NEXT_PUBLIC_API_URL` from `BOOKNOTE_ORIGIN`,
+with localhost as the default. Both the browser and the Next.js server use
+that address. Only the frontend publishes a host port, bound to loopback.
+Use `BOOKNOTE_PORT` to change it.
+
+The `sqlite` volume stores `/app/data/booknote.sqlite`. A regular
+`docker compose down` keeps the volume. The `-v` flag deletes it.
+The default JWT secret is for local development. Set `JWT_SECRET` on
+any shared environment.
+
+### Release with Jenkins
+
+Push a tag from `main` for the service you want to deploy.
+
+```sh
+git switch main
+git pull --ff-only
+git tag -a frontend-v1.2.0 -m "Frontend v1.2.0"
+git push origin frontend-v1.2.0
+```
+
+Use `backend-v1.2.0` for a backend release. For the first deployment, push one
+tag for each service. Versions can advance independently after that.
+
+One Jenkins Multibranch Pipeline reads the root `Jenkinsfile`. In its GitHub
+branch source, enable **Discover tags** and add the **Tags** build strategy
+from **Basic Branch Build Strategies**. Configure the GitHub webhook to
+notify Jenkins on pushes. Give the Jenkins agent on the deployment host
+the label `booknote-deploy`. It needs Git, Bash, Docker Compose with
+`up --wait`, `flock`, and the GitHub CLI (`gh`). Add a Jenkins **Secret text**
+credential named `booknote-github-release` with a GitHub token that has
+Contents read/write access to the repository. Update `BOOKNOTE_GITHUB_REPO`
+in the Jenkinsfile if you change the repository.
+
+On the deployment host, create `~/booknote/deploy.env` under the Jenkins
+agent user's home with shell assignments.
+
+```sh
+BOOKNOTE_ORIGIN=https://books.example.com
+BOOKNOTE_PORT=3000
+JWT_SECRET='replace-with-a-generated-secret'
+```
+
+Configure the host's HTTPS proxy to forward the public origin to
+`127.0.0.1:3000` and preserve the public `Host` header. Jenkins builds and
+updates the selected service in the `booknote` Compose project using
+`--no-deps`. It creates a GitHub Release after that service passes its
+health check. Use `docker ps` on the host to see the running image tags.
+The stable Compose project preserves the SQLite volume across versions.
+Before using real user data, switch TypeORM to migrations and verify
+SQLite backup and restore.

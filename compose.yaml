@@ -1,0 +1,50 @@
+services:
+  frontend:
+    restart: unless-stopped
+    image: booknote-frontend:${BOOKNOTE_FRONTEND_TAG:-local}
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${BOOKNOTE_ORIGIN:-http://localhost:${BOOKNOTE_PORT:-3000}}
+    ports:
+      - '127.0.0.1:${BOOKNOTE_PORT:-3000}:${BOOKNOTE_PORT:-3000}'
+    environment:
+      PORT: ${BOOKNOTE_PORT:-3000}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:' + process.env.PORT + '/auth').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    restart: unless-stopped
+    image: booknote-backend:${BOOKNOTE_BACKEND_TAG:-local}
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    environment:
+      FRONTEND_ORIGIN: ${BOOKNOTE_ORIGIN:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-booknote-local-development-only}
+    volumes:
+      - sqlite:/app/data
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8000/api/docs-json').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  sqlite:
