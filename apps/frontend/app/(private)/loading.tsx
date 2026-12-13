@@ -1,9 +1,9 @@
 import { Spinner } from 'glisse';
 
-const BooksLoading = () => (
+const PrivateLoading = () => (
   <div role='status'>
     <Spinner aria-label='Загрузка' /> Загружаем данные…
   </div>
 );
 
-export default BooksLoading;
+export default PrivateLoading;

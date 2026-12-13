@@ -14,19 +14,19 @@ const NAVIGATION_ITEMS = [
   {
     value: ROUTES.BOOKS,
     href: ROUTES.BOOKS,
-    label: <span className='sr-only'>Библиотека</span>,
+    label: null,
     icon: <LibraryBigIcon />
   },
   {
     value: ROUTES.BOOK_ADD,
     href: ROUTES.BOOK_ADD,
-    label: <span className='sr-only'>Добавить</span>,
+    label: null,
     icon: <PlusIcon />
   },
   {
     value: ROUTES.PROFILE,
     href: ROUTES.PROFILE,
-    label: <span className='sr-only'>Профиль</span>,
+    label: null,
     icon: <User2Icon />
   }
 ];

@@ -4,11 +4,11 @@ import { Button } from 'glisse';
 import { useRouter } from 'next/navigation';
 import { startTransition } from 'react';
 
-interface BooksErrorProps {
+interface PrivateErrorProps {
   reset: () => void;
 }
 
-const BooksError = ({ reset }: BooksErrorProps) => {
+const PrivateError = ({ reset }: PrivateErrorProps) => {
   const router = useRouter();
 
   return (
@@ -27,4 +27,4 @@ const BooksError = ({ reset }: BooksErrorProps) => {
     </div>
   );
 };
-export default BooksError;
+export default PrivateError;
