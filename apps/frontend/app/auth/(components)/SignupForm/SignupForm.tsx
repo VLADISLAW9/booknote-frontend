@@ -1,7 +1,7 @@
-import { Button } from 'glisse';
 import { LockIcon, MailIcon, UserIcon } from 'lucide-react';
 
 import { FormInput } from '@/src/components/Field/FormInput';
+import { Button } from '@/src/components/ui/button';
 
 import { useSignupForm } from './hooks';
 
@@ -56,11 +56,12 @@ export const SignupForm = () => {
         </p>
       )}
       <Button
+        aria-busy={state.loading}
         className='mt-2.5 w-full'
-        loading={state.loading}
+        disabled={state.loading}
         size='lg'
         type='submit'
-        variant='filled'
+        variant='default'
       >
         Зарегистрироваться
       </Button>

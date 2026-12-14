@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @theme {
   --color-brand: #15765e;
@@ -13,12 +14,52 @@
     linear-gradient(#eef4ed, #eef4ed);
 }
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
 :root {
+  --radius: 1.25rem;
+  --background: #eef4ed;
+  --foreground: var(--color-ink);
+  --card: white;
+  --card-foreground: var(--foreground);
+  --popover: white;
+  --popover-foreground: var(--foreground);
+  --primary: var(--color-brand);
+  --primary-foreground: white;
+  --secondary: #deeae4;
+  --secondary-foreground: var(--foreground);
+  --muted: #deeae4;
+  --muted-foreground: var(--color-muted);
+  --accent: #e1efe8;
+  --accent-foreground: var(--foreground);
+  --destructive: var(--color-danger);
+  --border: #a4b9b0;
+  --input: var(--border);
+  --ring: var(--primary);
+
   color-scheme: light;
-  --lg-fill: var(--color-brand);
-  --lg-on: var(--color-brand);
-  --lg-foreground: var(--color-ink);
-  --lg-corner-shape: squircle;
 }
 
 @layer base {
@@ -33,5 +74,154 @@
   }
   :focus-visible {
     @apply outline-3 outline-offset-4 outline-brand;
+  }
+}
+
+@layer components {
+  :root {
+    --lg-rim-hi: rgba(255, 255, 255, 0.8);
+    --lg-rim-lo: rgba(255, 255, 255, 0.18);
+    --lg-highlight: rgba(255, 255, 255, 0.6);
+    --lg-drop: rgba(15, 23, 42, 0.14);
+  }
+  .dark {
+    --lg-rim-hi: rgba(255, 255, 255, 0.34);
+    --lg-rim-lo: rgba(255, 255, 255, 0.06);
+    --lg-highlight: rgba(255, 255, 255, 0.16);
+    --lg-drop: rgba(0, 0, 0, 0.45);
+  }
+  .lg {
+    --lg-tint: transparent;
+    --lg-tint-amt: 0%;
+    --lg-wash: color-mix(in oklab, var(--lg-tint) var(--lg-tint-amt), var(--lg-base));
+    color: var(--foreground);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--lg-wash), var(--lg-wash)) padding-box,
+      linear-gradient(
+          135deg,
+          var(--lg-rim-hi),
+          var(--lg-rim-lo) 35%,
+          var(--lg-rim-lo) 65%,
+          var(--lg-rim-hi)
+        )
+        border-box;
+    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+    box-shadow:
+      inset 0 1px 0 var(--lg-highlight),
+      0 1px 2px var(--lg-drop),
+      0 12px 32px -14px var(--lg-drop);
+  }
+
+  .lg-regular {
+    --lg-base: rgba(255, 255, 255, 0.42);
+    --lg-blur: 16px;
+    --lg-sat: 180%;
+  }
+  .dark .lg-regular {
+    --lg-base: rgba(255, 255, 255, 0.07);
+  }
+  .lg-clear {
+    --lg-base: rgba(255, 255, 255, 0.1);
+    --lg-blur: 2px;
+    --lg-sat: 150%;
+  }
+  .dark .lg-clear {
+    --lg-base: rgba(255, 255, 255, 0.04);
+  }
+  .lg-tinted {
+    --lg-tint: var(--primary);
+    --lg-tint-amt: 55%;
+    --lg-base: rgba(255, 255, 255, 0.3);
+    --lg-blur: 12px;
+    --lg-sat: 180%;
+    color: var(--primary-foreground);
+  }
+  .dark .lg-tinted {
+    --lg-base: rgba(30, 32, 40, 0.35);
+  }
+
+  .lg-surface {
+    border-radius: 28px;
+  }
+  .lg-sheet {
+    border-radius: 34px;
+  }
+  .lg-bar,
+  .lg-control,
+  .lg-knob,
+  .lg-inline {
+    border-radius: 9999px;
+  }
+  .lg-inline {
+    box-shadow: inset 0 1px 0 var(--lg-highlight);
+  }
+  .lg-overlay {
+    border-radius: 20px;
+  }
+  .lg-overlay.lg-regular {
+    --lg-base: rgba(255, 255, 255, 0.72);
+    --lg-blur: 24px;
+  }
+  .dark .lg-overlay.lg-regular {
+    --lg-base: rgba(28, 30, 38, 0.74);
+  }
+
+  .lg-control {
+    transition:
+      scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background 0.2s;
+  }
+  .lg-control:active:not(:disabled) {
+    scale: 1.04 0.96;
+  }
+
+  /* Edge lensing: Chromium only (html.lg-lens is set by <LiquidFilters />). */
+  html.lg-lens .lg:not(.lg-inline):not(.lg-overlay) {
+    backdrop-filter: url(#lg-lens) blur(var(--lg-blur)) saturate(var(--lg-sat));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg-control {
+      transition: none;
+    }
+    .lg-control:active:not(:disabled) {
+      scale: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .lg.lg {
+      --lg-base: color-mix(in oklab, var(--background) 94%, transparent);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+}
+
+@layer components {
+  .reading-progress {
+    width: 100%;
+    height: 0.5rem;
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--secondary);
+  }
+
+  .reading-progress::-webkit-progress-bar {
+    border-radius: 9999px;
+    background: var(--secondary);
+  }
+
+  .reading-progress::-webkit-progress-value {
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+
+  .reading-progress::-moz-progress-bar {
+    border-radius: 9999px;
+    background: var(--primary);
   }
 }

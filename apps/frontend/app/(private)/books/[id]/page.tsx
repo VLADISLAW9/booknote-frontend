@@ -1,9 +1,9 @@
-import { Glass, Progress } from 'glisse';
 import { Calendar, ShapesIcon } from 'lucide-react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { getApiBookById } from '@/generated/api';
+import { Card } from '@/src/components/ui/card';
 
 import { getReadingPercentage } from '../(helpers)';
 import { ChangeProgressButton } from './(components)/ChangeProgressButton/ChangeProgressButton';
@@ -59,7 +59,7 @@ const BookPage = async (props: BookPageProps) => {
         <h1>{book.title}</h1>
         <p className='mt-2.5 text-muted'>{book.author}</p>
       </div>
-      <Glass className='grid gap-4 rounded-3xl p-4.5 min-[481px]:p-6' variant='regular'>
+      <Card className='grid gap-4 rounded-3xl p-4.5 min-[481px]:p-6'>
         <h2>Прогресс чтения</h2>
         <div className='flex flex-wrap justify-between gap-2.5'>
           {book.totalPages > 0 && <strong>{readingPercentage}% прочитано</strong>}
@@ -72,52 +72,42 @@ const BookPage = async (props: BookPageProps) => {
           </span>
         </div>
         {book.totalPages > 0 && (
-          <Progress aria-label='Прогресс чтения' max={100} value={readingPercentage} />
+          <progress
+            aria-label='Прогресс чтения'
+            className='reading-progress'
+            max={100}
+            value={readingPercentage}
+          />
         )}
         <div>
           <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
         </div>
-      </Glass>
+      </Card>
       <div className='mt-6 grid grid-cols-2 gap-4'>
-        <Glass
-          className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'
-          tint='#f7dcea'
-          variant='regular'
-        >
+        <Card className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4' tint='#f7dcea'>
           <ShapesIcon aria-hidden='true' />
           <p>Жанр</p>
           <strong>{book.genre || 'Не указан'}</strong>
-        </Glass>
+        </Card>
         {startedAtDate && (
-          <Glass
-            className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'
-            tint='#f8e3cc'
-            variant='regular'
-          >
+          <Card className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4' tint='#f8e3cc'>
             <Calendar aria-hidden='true' />
             <p>Начало</p>
             <strong>{startedAtDate}</strong>
-          </Glass>
+          </Card>
         )}
         {finishedAtDate && (
-          <Glass
-            className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4'
-            tint='#dceaf8'
-            variant='regular'
-          >
+          <Card className='rounded-3xl p-4.5 min-[481px]:p-6 [&_p]:mt-4' tint='#dceaf8'>
             <Calendar aria-hidden='true' />
             <p>Завершение</p>
             <strong>{finishedAtDate}</strong>
-          </Glass>
+          </Card>
         )}
       </div>
       <h2 className='mt-7 mb-4'>Аннотация</h2>
-      <Glass
-        className='rounded-3xl p-4.5 wrap-anywhere whitespace-pre-wrap min-[481px]:p-6'
-        variant='regular'
-      >
+      <Card className='rounded-3xl p-4.5 wrap-anywhere whitespace-pre-wrap min-[481px]:p-6'>
         <p>{book.annotation || 'Аннотация отсутствует'}</p>
-      </Glass>
+      </Card>
     </>
   );
 };

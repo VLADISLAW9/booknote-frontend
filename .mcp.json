@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "crenspire-glass": {
+      "command": "sh",
+      "args": ["-c", "cd apps/frontend && exec npx -y shadcn@latest mcp"]
+    }
+  }
+}

@@ -1,8 +1,9 @@
 'use client';
 
-import { Button } from 'glisse';
 import { useRouter } from 'next/navigation';
 import { startTransition } from 'react';
+
+import { Button } from '@/src/components/ui/button';
 
 interface PrivateErrorProps {
   reset: () => void;

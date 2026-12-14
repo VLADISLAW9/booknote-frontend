@@ -1,9 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getApiBookById } from '@/generated/api';
-import { ROUTES } from '@/src/utils/constants';
 
 import { BookForm } from '../../(components)';
 
@@ -23,18 +20,7 @@ const BookEditPage = async (props: BookEditPageProps) => {
 
   if (!book) return notFound();
 
-  return (
-    <div className='grid gap-3'>
-      <Link
-        className='inline-flex min-h-11 w-fit items-center gap-2 rounded-md text-sm font-medium hover:underline'
-        href={ROUTES.BOOK(book.id)}
-      >
-        <ArrowLeft aria-hidden='true' size={16} />
-        К книге
-      </Link>
-      <BookForm action='edit' initialValues={book} />
-    </div>
-  );
+  return <BookForm action='edit' initialValues={book} />;
 };
 
 export default BookEditPage;

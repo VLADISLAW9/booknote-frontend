@@ -1,7 +1,7 @@
-import { Glass, Progress } from 'glisse';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { Card } from '@/src/components/ui/card';
 import { ROUTES } from '@/src/utils/constants';
 
 import { getReadingPercentage } from '../../(helpers)';
@@ -32,7 +32,7 @@ export const BookItem = ({
 
   return (
     <Link className='min-w-0 rounded-3xl' href={ROUTES.BOOK(id)}>
-      <Glass interactive className='flex h-full flex-col gap-2.5 rounded-3xl p-3' variant='regular'>
+      <Card className='flex h-full flex-col gap-2.5 rounded-3xl p-3'>
         <Image
           unoptimized
           alt={title}
@@ -44,7 +44,12 @@ export const BookItem = ({
         <h2 className='truncate text-base'>{title}</h2>
         <p className='text-muted'>{author}</p>
         {totalPages > 0 && (
-          <Progress aria-label={`Прогресс чтения: ${title}`} max={100} value={readingPercentage} />
+          <progress
+            aria-label={`Прогресс чтения: ${title}`}
+            className='reading-progress'
+            max={100}
+            value={readingPercentage}
+          />
         )}
         <p className='text-[0.85rem]'>
           {readingPercentage === 100
@@ -55,7 +60,7 @@ export const BookItem = ({
                 ? `Текущая страница: ${currentPage}`
                 : 'Количество страниц не указано'}
         </p>
-      </Glass>
+      </Card>
     </Link>
   );
 };

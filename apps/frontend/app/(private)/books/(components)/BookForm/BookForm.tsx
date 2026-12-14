@@ -1,13 +1,21 @@
 'use client';
 
 import { useDebounceValue } from '@siberiacancode/reactuse';
-import { Button, Select } from 'glisse';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 
 import { Field } from '@/src/components/Field/Field';
 import { FormInput } from '@/src/components/Field/FormInput';
+import { Button } from '@/src/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/src/components/ui/select';
 
 import type { UseBookFormParams } from './hooks';
 
@@ -81,18 +89,31 @@ export const BookForm = (props: BookFormProps) => {
         render={({ field, fieldState }) => (
           <Field error={fieldState.error?.message} id='reading-status' label='Статус чтения'>
             <Select
-              ref={field.ref}
-              aria-describedby={fieldState.error ? 'reading-status-error' : undefined}
-              aria-invalid={Boolean(fieldState.error)}
               disabled={state.loading}
-              id='reading-status'
-              items={READING_STATUS_OPTIONS}
               name={field.name}
-              size='lg'
               value={field.value}
-              onBlur={field.onBlur}
               onValueChange={functions.onReadingStatusChange}
-            />
+            >
+              <SelectTrigger
+                ref={field.ref}
+                aria-describedby={fieldState.error ? 'reading-status-error' : undefined}
+                aria-invalid={Boolean(fieldState.error)}
+                className='h-13 w-full'
+                id='reading-status'
+                onBlur={field.onBlur}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {READING_STATUS_OPTIONS.map(({ label, value }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </Field>
         )}
         control={form.control}
@@ -162,11 +183,12 @@ export const BookForm = (props: BookFormProps) => {
         </p>
       )}
       <Button
+        aria-busy={state.loading}
         className='mt-2.5 w-full'
-        loading={state.loading}
+        disabled={state.loading}
         size='lg'
         type='submit'
-        variant='filled'
+        variant='default'
       >
         {props.action === 'add' ? 'Добавить книгу' : 'Сохранить изменения'}
       </Button>

@@ -3,13 +3,14 @@
 import type { ChangeEvent } from 'react';
 
 import { ResponseError } from '@siberiacancode/fetches';
-import { Button, Modal } from 'glisse';
 import { DownloadIcon, UploadIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { getApiBooks, postApiBooksImport } from '@/generated/api';
+import { Button } from '@/src/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/src/components/ui/dialog';
 
 import { SettingsAction } from './SettingsAction';
 
@@ -173,27 +174,31 @@ export const LibraryBackup = () => {
         type='file'
         onChange={selectFile}
       />
-      <Modal
+      <Dialog
         open={Boolean(selectedFile)}
-        size='lg'
-        title='Импортировать книги?'
         onOpenChange={(open) => {
           if (!open) setSelectedFile(undefined);
         }}
       >
-        <div className='grid gap-4'>
-          <p className='font-semibold wrap-anywhere'>{selectedFile?.name}</p>
-          <p>Книги из файла будут добавлены к коллекции. Повторный импорт создаст дубликаты.</p>
-          <div className='flex flex-wrap justify-end gap-2'>
-            <Button type='button' onClick={() => setSelectedFile(undefined)}>
-              Отмена
-            </Button>
-            <Button type='button' variant='filled' onClick={importLibrary}>
-              Импортировать
-            </Button>
+        <DialogContent
+          aria-describedby={undefined}
+          className='max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto'
+        >
+          <DialogTitle>Импортировать книги?</DialogTitle>
+          <div className='grid gap-4'>
+            <p className='font-semibold wrap-anywhere'>{selectedFile?.name}</p>
+            <p>Книги из файла будут добавлены к коллекции. Повторный импорт создаст дубликаты.</p>
+            <div className='flex flex-wrap justify-end gap-2'>
+              <Button type='button' onClick={() => setSelectedFile(undefined)}>
+                Отмена
+              </Button>
+              <Button type='button' variant='default' onClick={importLibrary}>
+                Импортировать
+              </Button>
+            </div>
           </div>
-        </div>
-      </Modal>
+        </DialogContent>
+      </Dialog>
       {feedback && (
         <p
           className={feedback.error ? 'text-sm text-danger' : 'text-sm'}

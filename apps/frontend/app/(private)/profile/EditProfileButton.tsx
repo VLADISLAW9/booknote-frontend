@@ -2,7 +2,6 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounceValue } from '@siberiacancode/reactuse';
-import { Button, Modal } from 'glisse';
 import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -13,6 +12,8 @@ import type { PublicUserResponseDto } from '@/generated/api';
 
 import { usePatchApiAuthMeMutation } from '@/generated/api';
 import { FormInput } from '@/src/components/Field/FormInput';
+import { Button } from '@/src/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/src/components/ui/dialog';
 
 import { ProfileAvatar } from './ProfileAvatar';
 
@@ -75,41 +76,53 @@ export const EditProfileButton = ({ user }: EditProfileButtonProps) => {
 
   return (
     <>
-      <Button icon={<Pencil />} size='lg' type='button' onClick={openForm}>
+      <Button size='lg' type='button' onClick={openForm}>
+        <Pencil aria-hidden='true' data-icon='inline-start' />
         <span className='text-base font-semibold'>Редактировать профиль</span>
       </Button>
-      <Modal open={open} size='lg' title='Редактировать профиль' onOpenChange={setOpen}>
-        <form noValidate className='grid gap-4' onSubmit={onSubmit}>
-          <div className='grid justify-items-center gap-2'>
-            <ProfileAvatar size={88} url={avatarPreview.success ? avatarPreview.data : null} />
-            <p className='text-sm text-muted'>Предпросмотр аватара</p>
-          </div>
-          <FormInput
-            required
-            control={form.control}
-            disabled={updateProfile.isPending}
-            label='Имя'
-            name='name'
-          />
-          <FormInput
-            control={form.control}
-            disabled={updateProfile.isPending}
-            label='Ссылка на аватар'
-            name='avatarUrl'
-            placeholder='https://…'
-            type='url'
-          />
-          <p className='text-sm text-muted'>Оставьте ссылку пустой, чтобы убрать аватар.</p>
-          {form.formState.errors.root?.message && (
-            <p className='text-sm text-danger' role='alert'>
-              {form.formState.errors.root.message}
-            </p>
-          )}
-          <Button loading={updateProfile.isPending} type='submit' variant='filled'>
-            Сохранить
-          </Button>
-        </form>
-      </Modal>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          aria-describedby={undefined}
+          className='max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto'
+        >
+          <DialogTitle>Редактировать профиль</DialogTitle>
+          <form noValidate className='grid gap-4' onSubmit={onSubmit}>
+            <div className='grid justify-items-center gap-2'>
+              <ProfileAvatar size={88} url={avatarPreview.success ? avatarPreview.data : null} />
+              <p className='text-sm text-muted'>Предпросмотр аватара</p>
+            </div>
+            <FormInput
+              required
+              control={form.control}
+              disabled={updateProfile.isPending}
+              label='Имя'
+              name='name'
+            />
+            <FormInput
+              control={form.control}
+              disabled={updateProfile.isPending}
+              label='Ссылка на аватар'
+              name='avatarUrl'
+              placeholder='https://…'
+              type='url'
+            />
+            <p className='text-sm text-muted'>Оставьте ссылку пустой, чтобы убрать аватар.</p>
+            {form.formState.errors.root?.message && (
+              <p className='text-sm text-danger' role='alert'>
+                {form.formState.errors.root.message}
+              </p>
+            )}
+            <Button
+              aria-busy={updateProfile.isPending}
+              disabled={updateProfile.isPending}
+              type='submit'
+              variant='default'
+            >
+              Сохранить
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

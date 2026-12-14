@@ -1,7 +1,6 @@
 'use client';
 
-import { SegmentedControl } from 'glisse';
-import { useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
 
 import { LoginForm, SignupForm } from './(components)';
 
@@ -10,24 +9,22 @@ const AUTH_MODES = [
   { label: 'Регистрация', value: 'signup' }
 ];
 
-const AuthPage = () => {
-  const [mode, setMode] = useState('login');
-
-  return (
-    <section className='grid gap-8'>
-      <div className='@container'>
-        <SegmentedControl
-          aria-label='Вход или регистрация'
-          className='w-full [--lg-tab-width:50cqw]!'
-          items={AUTH_MODES}
-          size='lg'
-          value={mode}
-          onValueChange={setMode}
-        />
-      </div>
-      {mode === 'login' ? <LoginForm /> : <SignupForm />}
-    </section>
-  );
-};
+const AuthPage = () => (
+  <Tabs className='grid gap-8' defaultValue='login'>
+    <TabsList aria-label='Вход или регистрация' className='grid w-full grid-cols-2'>
+      {AUTH_MODES.map(({ label, value }) => (
+        <TabsTrigger key={value} value={value}>
+          {label}
+        </TabsTrigger>
+      ))}
+    </TabsList>
+    <TabsContent value='login'>
+      <LoginForm />
+    </TabsContent>
+    <TabsContent value='signup'>
+      <SignupForm />
+    </TabsContent>
+  </Tabs>
+);
 
 export default AuthPage;

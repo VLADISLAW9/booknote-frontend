@@ -1,8 +1,11 @@
+import { Suspense } from 'react';
+
 import type { ReadingStatus } from '@/generated/api';
 
 import { getApiBooks } from '@/generated/api';
 
 import { BookItem, BookSearchInput } from './(components)';
+import { BookCountSkeleton, BookListSkeleton } from './(components)/LibrarySkeleton';
 
 interface BooksPageProps {
   searchParams: Promise<{
@@ -11,30 +14,32 @@ interface BooksPageProps {
   }>;
 }
 
-const BooksPage = async ({ searchParams }: BooksPageProps) => {
-  const { readingStatus, title } = await searchParams;
+const loadBooks = async (query: Awaited<BooksPageProps['searchParams']>) => {
+  const response = await getApiBooks({ query });
+  if (!response.data.success) throw new Error('Не удалось загрузить библиотеку');
+  return response.data.data;
+};
 
-  const getApiBooksResponse = await getApiBooks({
-    query: {
-      readingStatus,
-      title: title?.trim()
-    }
-  });
+interface BookResultsProps {
+  booksPromise: ReturnType<typeof loadBooks>;
+}
 
-  if (!getApiBooksResponse.data.success) {
-    throw new Error('Не удалось загрузить библиотеку');
-  }
+const BookCount = async ({ booksPromise }: BookResultsProps) => {
+  const books = await booksPromise;
+  return <p className='mt-2.5 text-muted'>Обретение покоя на страницах {books.length} книг</p>;
+};
 
-  const books = getApiBooksResponse.data.data;
+const BookResults = async ({
+  booksPromise,
+  filtered
+}: BookResultsProps & { filtered: boolean }) => {
+  const books = await booksPromise;
 
   return (
     <>
-      <h1>Ваша библиотека</h1>
-      <p className='mt-2.5 text-muted'>Обретение покоя на страницах {books.length} книг</p>
-      <BookSearchInput />
       {!books.length && (
         <p role='status'>
-          {title?.trim() || readingStatus
+          {filtered
             ? 'По этим условиям книг не найдено.'
             : 'Библиотека пока пуста. Добавьте первую книгу.'}
         </p>
@@ -53,6 +58,26 @@ const BooksPage = async ({ searchParams }: BooksPageProps) => {
           />
         ))}
       </div>
+    </>
+  );
+};
+
+const BooksPage = async ({ searchParams }: BooksPageProps) => {
+  const { readingStatus, title } = await searchParams;
+  const query = { readingStatus, title: title?.trim() };
+  const queryKey = JSON.stringify(query);
+  const booksPromise = loadBooks(query);
+
+  return (
+    <>
+      <h1>Ваша библиотека</h1>
+      <Suspense key={queryKey} fallback={<BookCountSkeleton />}>
+        <BookCount booksPromise={booksPromise} />
+      </Suspense>
+      <BookSearchInput />
+      <Suspense key={`${queryKey}-results`} fallback={<BookListSkeleton />}>
+        <BookResults booksPromise={booksPromise} filtered={Boolean(query.title || readingStatus)} />
+      </Suspense>
     </>
   );
 };

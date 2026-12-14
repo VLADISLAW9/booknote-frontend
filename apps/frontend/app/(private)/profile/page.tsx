@@ -1,9 +1,9 @@
 import { ResponseError } from '@siberiacancode/fetches';
-import { Glass } from 'glisse';
 import { CalendarIcon, MailIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
 
 import { getApiAuthMe, getApiBooks } from '@/generated/api';
+import { Card } from '@/src/components/ui/card';
 import { ROUTES } from '@/src/utils/constants';
 
 import { DeleteAccountButton } from './DeleteAccountButton';
@@ -54,7 +54,7 @@ const ProfilePage = async () => {
         <EditProfileButton user={user} />
       </header>
 
-      <Glass className='grid gap-4 rounded-3xl p-4.5 sm:p-6' variant='regular'>
+      <Card className='grid gap-4 rounded-3xl p-4.5 sm:p-6'>
         <h2>Статистика библиотеки</h2>
         {statistics ? (
           <dl className='grid grid-cols-2 gap-4 min-[481px]:grid-cols-4'>
@@ -70,25 +70,21 @@ const ProfilePage = async () => {
             Не удалось загрузить статистику библиотеки.
           </p>
         )}
-      </Glass>
+      </Card>
 
       <div className='grid gap-4 min-[481px]:grid-cols-2'>
-        <Glass
-          className='grid min-w-0 gap-2 rounded-3xl p-4.5 sm:p-6'
-          tint='#dceaf8'
-          variant='regular'
-        >
+        <Card className='grid min-w-0 gap-2 rounded-3xl p-4.5 sm:p-6' tint='#dceaf8'>
           <MailIcon aria-hidden='true' />
           <h2 className='text-base text-muted'>Электронная почта</h2>
           <p className='font-semibold wrap-anywhere'>{user.email}</p>
-        </Glass>
-        <Glass className='grid gap-2 rounded-3xl p-4.5 sm:p-6' tint='#f8e3cc' variant='regular'>
+        </Card>
+        <Card className='grid gap-2 rounded-3xl p-4.5 sm:p-6' tint='#f8e3cc'>
           <CalendarIcon aria-hidden='true' />
           <h2 className='text-base text-muted'>Дата регистрации</h2>
           <p className='font-semibold'>
             <time dateTime={user.createdAt}>{joinedAt}</time>
           </p>
-        </Glass>
+        </Card>
       </div>
 
       <LibraryBackup />

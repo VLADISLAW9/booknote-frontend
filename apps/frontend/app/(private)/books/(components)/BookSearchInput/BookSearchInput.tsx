@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, SearchField } from 'glisse';
+import { Button } from '@/src/components/ui/button';
+import { Input } from '@/src/components/ui/input';
 
 import { READING_STATUSES } from '../../(constants)';
 import { useBookSearchInput } from './hooks/useBookSearchInput';
@@ -16,13 +17,13 @@ export const BookSearchInput = () => {
 
   return (
     <div className='mt-6.5 grid gap-4.5'>
-      <SearchField
+      <Input
         aria-label='Поиск по названию книги'
-        className='max-w-none!'
+        className='h-13'
         placeholder='Введите название книги...'
-        size='lg'
+        type='search'
         value={state.title}
-        onValueChange={functions.onTitleUpdate}
+        onChange={(event) => functions.onTitleUpdate(event.currentTarget.value)}
       />
       <div
         aria-label='Статус чтения'
@@ -33,10 +34,9 @@ export const BookSearchInput = () => {
           <Button
             key={filter.value}
             aria-pressed={activeStatus === filter.value}
-            className='w-full'
-            size='lg'
+            className='w-full px-3 text-base'
             type='button'
-            variant={activeStatus === filter.value ? 'filled' : 'glass'}
+            variant={activeStatus === filter.value ? 'default' : 'liquid'}
             onClick={() => functions.onReadingStatusUpdate(filter.value)}
           >
             {filter.label}
