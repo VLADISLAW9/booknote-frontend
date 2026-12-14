@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 
 import {
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -13,7 +14,13 @@ import {
   UnauthorizedException,
   UseGuards
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCookieAuth,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiTags
+} from '@nestjs/swagger';
 import process from 'node:process';
 
 import type { AuthenticatedRequest } from './types/authenticated-request';
@@ -28,6 +35,7 @@ import { AuthResponseDto, PublicUserResponseDto } from './dto/auth-response.dto'
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { GoogleAuthService } from './google-auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @ApiTags('Auth')
@@ -36,7 +44,64 @@ export class AuthController {
   private readonly accessTokenCookieName = 'accessToken';
   private readonly refreshTokenCookieName = 'refreshToken';
 
-  constructor(private readonly authService: AuthService) {}
+  private readonly googleCookieName = 'googleCodeVerifier';
+  private readonly googleCookiePath = '/api/auth/google/callback';
+  private readonly frontendOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
+
+  constructor(
+    private readonly authService: AuthService,
+    private readonly googleAuthService: GoogleAuthService
+  ) {}
+
+  @ApiExcludeEndpoint()
+  @Get('google')
+  startGoogleLogin(@Res() response: Response): void {
+    response.set('Cache-Control', 'no-store');
+    const authorization = this.googleAuthService.createAuthorizationRequest();
+    if (!authorization) {
+      response.redirect(new URL('/auth?google=unavailable', this.frontendOrigin).href);
+      return;
+    }
+
+    response.cookie(this.googleCookieName, authorization.verifier, {
+      ...this.getGoogleCookieOptions(),
+      maxAge: 10 * 60 * 1000
+    });
+    response.redirect(authorization.url);
+  }
+
+  @ApiExcludeEndpoint()
+  @Get('google/callback')
+  async finishGoogleLogin(@Req() request: Request, @Res() response: Response): Promise<void> {
+    response.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    response.clearCookie(this.googleCookieName, this.getGoogleCookieOptions());
+
+    try {
+      const verifier = extractCookieValue(request, this.googleCookieName);
+      const identity = await this.googleAuthService.getIdentity(
+        request.query.code,
+        request.query.state,
+        verifier
+      );
+      const authResponse = await this.authService.loginWithGoogle(identity);
+      this.setAuthCookies(response, authResponse);
+    } catch (error) {
+      const status = error instanceof ConflictException ? 'email-in-use' : 'failed';
+      response.redirect(new URL(`/auth?google=${status}`, this.frontendOrigin).href);
+      return;
+    }
+
+    response.redirect(new URL('/books', this.frontendOrigin).href);
+  }
+
+  private getGoogleCookieOptions() {
+    return {
+      httpOnly: true,
+      secure: this.isSecureCookieEnabled(),
+      sameSite: 'lax' as const,
+      path: this.googleCookiePath
+    };
+  }
 
   @ApiOperation({ summary: 'Register a new user' })
   @ApiWrappedSuccessResponse({

@@ -9,6 +9,7 @@ import type { User } from '../users/user.entity';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
+import type { GoogleAuthService } from './google-auth.service';
 
 import { UsersService } from '../users/users.service';
 import { JwtService } from './jwt.service';
@@ -48,7 +49,7 @@ export class AuthService {
     const email = dto.email.trim().toLowerCase();
     const user = await this.usersService.findByEmail(email);
 
-    if (!user) {
+    if (!user?.passwordHash) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -57,6 +58,15 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid email or password');
     }
+
+    return this.createAuthResponse(user);
+  }
+
+  async loginWithGoogle(identity: Awaited<ReturnType<GoogleAuthService['getIdentity']>>) {
+    if (!this.isEmail(identity.email)) throw new UnauthorizedException('Invalid Google email');
+
+    const user = await this.usersService.findOrCreateGoogleUser(identity);
+    if (!user) throw new ConflictException('User with this email already exists');
 
     return this.createAuthResponse(user);
   }
@@ -90,7 +100,7 @@ export class AuthService {
     const user = await this.usersService.findById(userId);
 
     if (
-      !user ||
+      !user?.passwordHash ||
       user.email !== dto.email.trim().toLowerCase() ||
       !(await this.passwordService.verify(dto.password, user.passwordHash)) ||
       !(await this.usersService.deleteAccount(user.id, user.passwordHash))

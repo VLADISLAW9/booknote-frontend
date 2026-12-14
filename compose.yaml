@@ -30,7 +30,10 @@ services:
       context: .
       dockerfile: apps/backend/Dockerfile
     environment:
-      FRONTEND_ORIGIN: ${BOOKNOTE_ORIGIN:-http://localhost:3000}
+      FRONTEND_ORIGIN: ${BOOKNOTE_ORIGIN:-http://localhost:${BOOKNOTE_PORT:-3000}}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${BOOKNOTE_ORIGIN:-http://localhost:${BOOKNOTE_PORT:-3000}}/api/auth/google/callback
       JWT_SECRET: ${JWT_SECRET:-booknote-local-development-only}
     volumes:
       - sqlite:/app/data

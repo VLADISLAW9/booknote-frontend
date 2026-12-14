@@ -7,6 +7,9 @@
       "passThroughEnv": [
         "NODE_ENV",
         "FRONTEND_ORIGIN",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REDIRECT_URI",
         "NEXT_PUBLIC_API_URL",
         "DATABASE_PATH",
         "JWT_SECRET",
@@ -27,6 +30,9 @@
       "passThroughEnv": [
         "NODE_ENV",
         "FRONTEND_ORIGIN",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REDIRECT_URI",
         "NEXT_PUBLIC_API_URL",
         "DATABASE_PATH",
         "JWT_SECRET",

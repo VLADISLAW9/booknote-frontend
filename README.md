@@ -75,6 +75,23 @@ load `.env` files; pass variables through the shell or your deployment platform.
 For local development, create `apps/frontend/.env.local` with
 `NEXT_PUBLIC_API_URL=http://localhost:8000`.
 
+### Sign in with Google
+
+In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a
+Web application OAuth client. Add
+`http://localhost:8000/api/auth/google/callback` to its authorized redirect URIs
+for local development. Export `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on
+the backend before running `yarn dev`. If the app is in Google testing mode,
+add your Google account to its test users.
+
+For Docker Compose, set both credentials in the deployment environment or its
+local `.env`. Register the public site URL followed by
+`/api/auth/google/callback` as the authorized redirect URI. Compose sets
+`GOOGLE_REDIRECT_URI` from the site origin. For other deployments, set
+`GOOGLE_REDIRECT_URI` to the browser-facing backend callback URL and
+`FRONTEND_ORIGIN` to the site origin. Serve the frontend and API on the same
+host so Booknote's session cookies are available to both.
+
 ## Deployment
 
 Build from the repository root with `yarn build`, or build a single application

@@ -20,6 +20,15 @@ export class UsersService {
     return this.usersRepository.save(user);
   }
 
+  async findOrCreateGoogleUser(identity: Pick<User, 'email' | 'name'> & { googleSubject: string }) {
+    const where = { googleSubject: identity.googleSubject };
+    const existingUser = await this.usersRepository.findOneBy(where);
+    if (existingUser) return existingUser;
+
+    await this.usersRepository.createQueryBuilder().insert().values(identity).orIgnore().execute();
+    return this.usersRepository.findOneBy(where);
+  }
+
   async deleteAccount(id: string, passwordHash: string): Promise<boolean> {
     const result = await this.usersRepository.delete({ id, passwordHash });
     return Boolean(result.affected);
@@ -47,6 +56,7 @@ export class UsersService {
     const publicUser = { ...user };
 
     delete (publicUser as Partial<User>).passwordHash;
+    delete (publicUser as Partial<User>).googleSubject;
 
     return publicUser;
   }

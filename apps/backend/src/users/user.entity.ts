@@ -16,8 +16,11 @@ export class User {
   @Column({ type: 'text', nullable: true })
   avatarUrl!: string | null;
 
-  @Column()
-  passwordHash!: string;
+  @Column({ type: 'text', nullable: true })
+  passwordHash!: string | null;
+
+  @Column({ type: 'text', nullable: true, unique: true })
+  googleSubject!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -26,7 +29,7 @@ export class User {
   books!: Book[];
 }
 
-export type PublicUser = Omit<User, 'passwordHash'>;
+export type PublicUser = Omit<User, 'googleSubject' | 'passwordHash'>;
 
 export interface CreateUserInput {
   email: string;
