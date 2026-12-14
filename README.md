@@ -97,6 +97,43 @@ The `sqlite` volume stores `/app/data/booknote.sqlite`. A regular
 The default JWT secret is for local development. Set `JWT_SECRET` on
 any shared environment.
 
+### Release with GitHub Actions and GHCR
+
+Use this path when the deployment host has limited disk space. GitHub Actions
+builds the two images on GitHub-hosted runners and publishes both under the same
+version tag. The VPS only pulls and runs the images.
+
+- For an x86_64 VPS, use the default runner. For an aarch64 VPS, set the GitHub
+  Actions repository variable `BOOKNOTE_RUNNER` to `ubuntu-24.04-arm` before
+  publishing the release.
+- For an SSH-tunnel deployment on port 3000, the default origin is
+  `http://localhost:3000`. For public HTTPS, set the Actions repository variable
+  `BOOKNOTE_ORIGIN` to the public URL and use the same value in the VPS's `.env`.
+  Publish a new tag after changing the build-time origin.
+- Set `JWT_SECRET` in the VPS's existing `.env`. If the GHCR packages are
+  private, sign in once on the VPS with a GitHub token that has `read:packages`
+  and access to both packages.
+
+After the workflow is on `main`, tag and push the commit you want to release:
+
+```sh
+git tag -a booknote-v1.0.0 -m "Booknote v1.0.0"
+git push origin booknote-v1.0.0
+```
+
+Wait for both jobs in **Publish Booknote images** to succeed. On the VPS, update
+the checkout once to get `compose.release.yaml`. For each release, run this from
+the same checkout and Compose project used for the SQLite volume:
+
+```sh
+BOOKNOTE_RELEASE=booknote-v1.0.0 docker compose -f compose.yaml -f compose.release.yaml up -d --no-build --pull always --wait
+```
+
+If a previous local build filled the VPS disk, run `docker builder prune` once
+before pulling. Check `df -h /` after the first deployment and before updating.
+An update needs space to pull the new image layers while the current containers
+are running.
+
 ### Release with Jenkins
 
 Push a tag from `main` for the service you want to deploy.

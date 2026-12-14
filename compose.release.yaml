@@ -1,0 +1,7 @@
+services:
+  frontend:
+    image: ${BOOKNOTE_IMAGE_PREFIX:-ghcr.io/vladislaw9/booknote}-frontend:${BOOKNOTE_RELEASE:?Set BOOKNOTE_RELEASE to a published tag}
+  backend:
+    image: ${BOOKNOTE_IMAGE_PREFIX:-ghcr.io/vladislaw9/booknote}-backend:${BOOKNOTE_RELEASE:?Set BOOKNOTE_RELEASE to a published tag}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}

@@ -1,0 +1,46 @@
+name: Publish Booknote images
+
+on:
+  push:
+    tags:
+      - 'booknote-v*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ${{ vars.BOOKNOTE_RUNNER || 'ubuntu-24.04' }}
+    strategy:
+      matrix:
+        service: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build and publish
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVICE: ${{ matrix.service }}
+          BOOKNOTE_ORIGIN: ${{ vars.BOOKNOTE_ORIGIN || 'http://localhost:3000' }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$GITHUB_REF_NAME" =~ ^booknote-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a release tag in the form booknote-v1.2.3."
+            exit 1
+          fi
+
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          image="ghcr.io/$owner/booknote-$SERVICE:$GITHUB_REF_NAME"
+          build_args=()
+          if [[ "$SERVICE" == frontend ]]; then
+            build_args+=(--build-arg "NEXT_PUBLIC_API_URL=$BOOKNOTE_ORIGIN")
+          fi
+
+          docker build "${build_args[@]}" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --file "apps/$SERVICE/Dockerfile" --tag "$image" .
+          docker image inspect --format 'Image size: {{.Size}} bytes' "$image"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
