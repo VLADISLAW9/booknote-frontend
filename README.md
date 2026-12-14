@@ -134,44 +134,37 @@ before pulling. Check `df -h /` after the first deployment and before updating.
 An update needs space to pull the new image layers while the current containers
 are running.
 
-### Release with Jenkins
+### Automatic deployment with Jenkins
 
-Push a tag from `main` for the service you want to deploy.
+Jenkins deploys the same `booknote-v…` tags published by GitHub Actions. It
+checks that the tag points to a commit on `main`, then waits for both images in
+**Publish Booknote images** to be published successfully. It pulls the images
+into the existing `booknote` Compose project and waits for both services to be
+healthy. A failed publishing run stops deployment and leaves the running
+containers in place.
 
-```sh
-git switch main
-git pull --ff-only
-git tag -a frontend-v1.2.0 -m "Frontend v1.2.0"
-git push origin frontend-v1.2.0
-```
+Configure a GitHub Multibranch Pipeline to read the root `Jenkinsfile`. In its
+GitHub branch source, enable **Discover tags** and add the **Tags** build
+strategy from **Basic Branch Build Strategies**. Configure the GitHub webhook
+to notify Jenkins on tag pushes. Give the Jenkins agent on the Booknote VPS
+the label `booknote-deploy` and run it as `booknote-agent`. It needs Git, Bash,
+`gh`, and `sudo`. Add a Jenkins **Secret text** credential named
+`booknote-github-actions` with a GitHub token that can read repository contents
+and Actions runs.
 
-Use `backend-v1.2.0` for a backend release. For the first deployment, push one
-tag for each service. Versions can advance independently after that.
-
-One Jenkins Multibranch Pipeline reads the root `Jenkinsfile`. In its GitHub
-branch source, enable **Discover tags** and add the **Tags** build strategy
-from **Basic Branch Build Strategies**. Configure the GitHub webhook to
-notify Jenkins on pushes. Give the Jenkins agent on the deployment host
-the label `booknote-deploy`. It needs Git, Bash, Docker Compose with
-`up --wait`, `flock`, and the GitHub CLI (`gh`). Add a Jenkins **Secret text**
-credential named `booknote-github-release` with a GitHub token that has
-Contents read/write access to the repository. Update `BOOKNOTE_GITHUB_REPO`
-in the Jenkinsfile if you change the repository.
-
-On the deployment host, create `~/booknote/deploy.env` under the Jenkins
-agent user's home with shell assignments.
+On the VPS, update the root-owned checkout at `/opt/booknote`. Keep the existing
+`JWT_SECRET` in its `.env` and set `BOOKNOTE_ORIGIN` to the same URL configured
+in GitHub Actions. For private images, sign in to GHCR as root. The root-owned
+deployment command uses those existing credentials and Compose files.
 
 ```sh
-BOOKNOTE_ORIGIN=https://books.example.com
-BOOKNOTE_PORT=3000
-JWT_SECRET='replace-with-a-generated-secret'
+cd /opt/booknote
+install -o root -g root -m 0755 scripts/booknote-deploy.sh /usr/local/sbin/booknote-deploy
+printf '%s\n' 'booknote-agent ALL=(root) NOPASSWD: /usr/local/sbin/booknote-deploy' > /etc/sudoers.d/booknote-deploy
+chmod 0440 /etc/sudoers.d/booknote-deploy
+visudo -cf /etc/sudoers.d/booknote-deploy
 ```
 
-Configure the host's HTTPS proxy to forward the public origin to
-`127.0.0.1:3000` and preserve the public `Host` header. Jenkins builds and
-updates the selected service in the `booknote` Compose project using
-`--no-deps`. It creates a GitHub Release after that service passes its
-health check. Use `docker ps` on the host to see the running image tags.
-The stable Compose project preserves the SQLite volume across versions.
-Before using real user data, switch TypeORM to migrations and verify
-SQLite backup and restore.
+With Jenkins configured, push the next `booknote-v…` tag as above. The manual
+Compose command remains available for rollback. The `booknote` project keeps
+the existing SQLite volume.
