@@ -2,6 +2,7 @@ import { ResponseError } from '@siberiacancode/fetches';
 import { useFileDialog } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { getApiBooks, postApiBooksImport } from '@/generated/api';
 
@@ -10,10 +11,8 @@ import { BACKUP_VERSION, libraryBackupSchema, MAX_FILE_SIZE } from '../constants
 export const useLibraryBackup = () => {
   const router = useRouter();
   const [operation, setOperation] = useState<'export' | 'import' | null>(null);
-  const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
 
   const exportLibrary = async () => {
-    setFeedback(undefined);
     setOperation('export');
 
     try {
@@ -35,10 +34,7 @@ export const useLibraryBackup = () => {
       const json = JSON.stringify({ version: BACKUP_VERSION, books });
       const backup = new Blob([json], { type: 'application/json' });
       if (backup.size > MAX_FILE_SIZE) {
-        setFeedback({
-          error: true,
-          message: 'Копия превышает 5 МБ. Такой файл нельзя восстановить через импорт.'
-        });
+        toast.error('Копия превышает 5 МБ. Такой файл нельзя восстановить через импорт.');
         return;
       }
 
@@ -49,9 +45,10 @@ export const useLibraryBackup = () => {
       document.body.append(link);
       link.click();
       link.remove();
+      toast.success('Резервная копия подготовлена');
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      setFeedback({ error: true, message: 'Не удалось выгрузить книги. Попробуй ещё раз.' });
+      toast.error('Не удалось выгрузить книги. Попробуй ещё раз.');
     } finally {
       setOperation(null);
     }
@@ -62,10 +59,8 @@ export const useLibraryBackup = () => {
       const file = files?.[0];
       if (!file) return;
       if (file.size > MAX_FILE_SIZE) {
-        setFeedback({ error: true, message: 'Файл должен быть не больше 5 МБ.' });
-        return;
+        toast.error('Файл должен быть не больше 5 МБ.');
       }
-      setFeedback(undefined);
     },
     { accept: '.json,application/json', multiple: false, reset: true }
   );
@@ -77,7 +72,6 @@ export const useLibraryBackup = () => {
     if (!selectedFile) return;
 
     fileDialog.reset();
-    setFeedback(undefined);
     setOperation('import');
 
     try {
@@ -89,14 +83,14 @@ export const useLibraryBackup = () => {
           typeof bookIndex === 'number'
             ? `Проверь данные книги №${bookIndex + 1} в файле.`
             : 'Выбери JSON-файл библиотеки Booknote.';
-        setFeedback({ error: true, message });
+        toast.error(message);
         return;
       }
 
       const response = await postApiBooksImport({ body: backup.data });
       if (!response.data.success) throw new Error('Books could not be imported');
 
-      setFeedback({ error: false, message: `Добавлено книг: ${response.data.data.importedCount}` });
+      toast.success(`Добавлено книг: ${response.data.data.importedCount}`);
       router.refresh();
     } catch (error) {
       let message = 'Не удалось загрузить книги. Попробуй ещё раз.';
@@ -105,14 +99,14 @@ export const useLibraryBackup = () => {
         const response = error.response.data as { error?: unknown } | undefined;
         if (typeof response?.error === 'string') message = response.error;
       }
-      setFeedback({ error: true, message });
+      toast.error(message);
     } finally {
       setOperation(null);
     }
   };
 
   return {
-    state: { selectedFile, operation, feedback },
+    state: { selectedFile, operation },
     functions: {
       exportLibrary,
       importLibrary,

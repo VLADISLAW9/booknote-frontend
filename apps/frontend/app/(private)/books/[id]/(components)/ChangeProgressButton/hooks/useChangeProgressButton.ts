@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useDisclosure } from '@siberiacancode/reactuse';
 import { useParams, useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import { usePatchApiBookByIdMutation } from '@/generated/api';
 
@@ -54,6 +55,7 @@ export const useChangeProgressButton = ({
     }
 
     changeProgressModal.close();
+    toast.success('Прогресс обновлён');
     router.refresh();
   });
 

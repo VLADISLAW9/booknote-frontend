@@ -3,6 +3,7 @@ import { useDebounceValue } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import type { BookResponseDto } from '@/generated/api';
 
@@ -87,20 +88,26 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
         .catch(() => null);
 
       if (!postApiBooksMutationResponse?.data.success) {
-        booksForm.setError('root', { message: 'Не удалось добавить книгу. Попробуйте ещё раз.' });
+        toast.error('Не удалось добавить книгу. Попробуйте ещё раз.');
         return;
       }
 
+      toast.success('Книга добавлена');
       router.push(ROUTES.BOOK(postApiBooksMutationResponse.data.data.id));
     }
 
     if (action === 'edit') {
-      const patchApiBookByIdMutationResponse = await patchApiBookByIdMutation.mutateAsync({
-        body: data,
-        path: { id: initialValues.id }
-      });
-
-      if (!patchApiBookByIdMutationResponse.data.success) return;
+      const patchApiBookByIdMutationResponse = await patchApiBookByIdMutation
+        .mutateAsync({
+          body: data,
+          path: { id: initialValues.id }
+        })
+        .catch(() => null);
+      if (!patchApiBookByIdMutationResponse?.data.success) {
+        toast.error('Не удалось сохранить изменения. Попробуйте ещё раз.');
+        return;
+      }
+      toast.success('Изменения сохранены');
 
       router.push(ROUTES.BOOK(patchApiBookByIdMutationResponse.data.data.id));
     }

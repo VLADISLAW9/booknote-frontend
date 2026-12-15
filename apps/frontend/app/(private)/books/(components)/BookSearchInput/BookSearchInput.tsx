@@ -1,7 +1,7 @@
 'use client';
 
-import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
+import { ToggleGroup, ToggleGroupItem } from '@/src/components/ui/toggle-group';
 
 import { READING_STATUS_FILTERS } from './constants';
 import { useBookSearchInput } from './hooks';
@@ -12,7 +12,7 @@ export const BookSearchInput = () => {
     READING_STATUS_FILTERS.find((filter) => filter.value === state.status)?.value ?? '';
 
   return (
-    <div className='mt-6.5 grid gap-4.5'>
+    <div className='mt-6.5 grid gap-3'>
       <Input
         aria-label='Поиск по названию книги'
         className='h-13'
@@ -21,24 +21,26 @@ export const BookSearchInput = () => {
         value={state.title}
         onChange={(event) => functions.onTitleUpdate(event.currentTarget.value)}
       />
-      <div
+      <ToggleGroup
         aria-label='Статус чтения'
-        className='grid grid-cols-2 gap-2 min-[481px]:grid-cols-4'
-        role='group'
+        className='flex flex-wrap gap-1.5 min-[380px]:gap-2'
+        type='single'
+        value={activeStatus || 'all'}
+        variant='default'
+        onValueChange={(value) => {
+          if (value) functions.onReadingStatusUpdate(value === 'all' ? '' : value);
+        }}
       >
         {READING_STATUS_FILTERS.map((filter) => (
-          <Button
+          <ToggleGroupItem
             key={filter.value}
-            aria-pressed={activeStatus === filter.value}
-            className='w-full px-3 text-base'
-            type='button'
-            variant={activeStatus === filter.value ? 'default' : 'liquid'}
-            onClick={() => functions.onReadingStatusUpdate(filter.value)}
+            className='flex-auto whitespace-nowrap px-2 text-xs min-[350px]:text-[13px] min-[390px]:text-sm'
+            value={filter.value || 'all'}
           >
             {filter.label}
-          </Button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   );
 };

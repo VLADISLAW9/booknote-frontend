@@ -6,6 +6,7 @@ import { Controller } from 'react-hook-form';
 import { Field } from '@/src/components/Field/Field';
 import { FormInput } from '@/src/components/Field/FormInput';
 import { Button } from '@/src/components/ui/button';
+import { DatePickerInput } from '@/src/components/ui/date-picker-input';
 import {
   Select,
   SelectContent,
@@ -14,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/src/components/ui/select';
+import { Textarea } from '@/src/components/ui/textarea';
 
 import type { UseBookFormParams } from './hooks';
 
@@ -126,19 +128,23 @@ export const BookForm = (props: BookFormProps) => {
         </div>
       )}
       <div className='grid gap-3 min-[380px]:grid-cols-2'>
-        <FormInput
+        <Controller
+          render={({ field, fieldState }) => (
+            <Field error={fieldState.error?.message} id={field.name} label='Начало чтения'>
+              <DatePickerInput {...field} disabled={state.loading} id={field.name} />
+            </Field>
+          )}
           control={form.control}
-          disabled={state.loading}
-          label='Начало чтения'
           name='startedAt'
-          type='date'
         />
-        <FormInput
+        <Controller
+          render={({ field, fieldState }) => (
+            <Field error={fieldState.error?.message} id={field.name} label='Завершение чтения'>
+              <DatePickerInput {...field} disabled={state.loading} id={field.name} />
+            </Field>
+          )}
           control={form.control}
-          disabled={state.loading}
-          label='Завершение чтения'
           name='finishedAt'
-          type='date'
         />
       </div>
       <FormInput
@@ -149,8 +155,10 @@ export const BookForm = (props: BookFormProps) => {
         placeholder='Введите жанр книги...'
       />
       <Field error={form.formState.errors.annotation?.message} id='annotation' label='Аннотация'>
-        <textarea
-          className='w-full resize-y rounded-[18px] border border-[#91ada1] bg-white/45 p-3.5 disabled:opacity-50'
+        <Textarea
+          aria-describedby={form.formState.errors.annotation ? 'annotation-error' : undefined}
+          aria-invalid={!!form.formState.errors.annotation}
+          className='min-h-32 resize-y'
           {...form.register('annotation')}
           disabled={state.loading}
           id='annotation'
@@ -158,11 +166,6 @@ export const BookForm = (props: BookFormProps) => {
           rows={4}
         />
       </Field>
-      {form.formState.errors.root?.message && (
-        <p className='text-[0.85rem] text-danger' role='alert'>
-          {form.formState.errors.root.message}
-        </p>
-      )}
       <Button
         aria-busy={state.loading}
         className='mt-2.5 w-full'

@@ -1,5 +1,6 @@
 export const ROUTES = {
   BOOKS: '/books',
+  DECK: '/deck',
   AUTH: '/auth',
   BOOK_ADD: '/books/add',
   BOOK: (id: string) => `/books/${id}`,

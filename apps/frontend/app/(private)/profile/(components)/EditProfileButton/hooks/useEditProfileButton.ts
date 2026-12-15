@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounceValue, useDisclosure } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 
 import type { PublicUserResponseDto } from '@/generated/api';
 
@@ -39,6 +40,7 @@ export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
         body: { name: values.name, avatarUrl: values.avatarUrl || null }
       });
       dialog.close();
+      toast.success('Профиль сохранён');
       router.refresh();
     } catch {
       form.setError('root', {

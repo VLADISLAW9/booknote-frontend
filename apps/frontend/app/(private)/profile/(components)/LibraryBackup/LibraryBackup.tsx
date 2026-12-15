@@ -2,8 +2,14 @@
 
 import { DownloadIcon, UploadIcon } from 'lucide-react';
 
-import { Button } from '@/src/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/src/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle
+} from '@/src/components/ui/alert-dialog';
 
 import { SettingsAction } from '../SettingsAction/SettingsAction';
 import { useLibraryBackup } from './hooks';
@@ -34,39 +40,26 @@ export const LibraryBackup = () => {
           {state.operation === 'import' ? 'Импортируем книги…' : 'Импортировать книги'}
         </SettingsAction>
       </div>
-      <Dialog
+      <AlertDialog
         open={Boolean(state.selectedFile)}
         onOpenChange={(open) => {
           if (!open) functions.closeDialog();
         }}
       >
-        <DialogContent
-          aria-describedby={undefined}
-          className='max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto'
-        >
-          <DialogTitle>Импортировать книги?</DialogTitle>
+        <AlertDialogContent className='max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto'>
+          <AlertDialogTitle>Импортировать книги?</AlertDialogTitle>
           <div className='grid gap-4'>
             <p className='font-semibold wrap-anywhere'>{state.selectedFile?.name}</p>
-            <p>Книги из файла будут добавлены к коллекции. Повторный импорт создаст дубликаты.</p>
+            <AlertDialogDescription>
+              Книги из файла будут добавлены к коллекции. Повторный импорт создаст дубликаты.
+            </AlertDialogDescription>
             <div className='flex flex-wrap justify-end gap-2'>
-              <Button type='button' onClick={functions.closeDialog}>
-                Отмена
-              </Button>
-              <Button type='button' variant='default' onClick={functions.importLibrary}>
-                Импортировать
-              </Button>
+              <AlertDialogCancel>Отмена</AlertDialogCancel>
+              <AlertDialogAction onClick={functions.importLibrary}>Импортировать</AlertDialogAction>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
-      {state.feedback && (
-        <p
-          className={state.feedback.error ? 'text-sm text-danger' : 'text-sm'}
-          role={state.feedback.error ? 'alert' : 'status'}
-        >
-          {state.feedback.message}
-        </p>
-      )}
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 };

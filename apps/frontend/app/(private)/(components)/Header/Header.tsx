@@ -1,12 +1,13 @@
 'use client';
 
-import { Pencil, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Link from 'next/link';
 
 import { Logotype } from '@/src/components';
 import { Button } from '@/src/components/ui/button';
 import { ROUTES } from '@/src/utils/constants';
 
+import { BookActions } from '../BookActions/BookActions';
 import { useHeader } from './hooks';
 
 export const Header = () => {
@@ -32,13 +33,7 @@ export const Header = () => {
             </Link>
           </Button>
         )}
-        {state.bookId && (
-          <Button asChild className='pointer-events-auto' size='icon'>
-            <Link aria-label='Редактировать книгу' href={ROUTES.BOOK_EDIT(state.bookId)}>
-              <Pencil aria-hidden='true' />
-            </Link>
-          </Button>
-        )}
+        {state.bookId && <BookActions key={state.bookId} bookId={state.bookId} />}
       </div>
     </header>
   );
