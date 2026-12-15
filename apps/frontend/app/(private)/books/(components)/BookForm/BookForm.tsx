@@ -1,9 +1,7 @@
 'use client';
 
-import { useDebounceValue } from '@siberiacancode/reactuse';
 import Image from 'next/image';
-import { useState } from 'react';
-import { Controller, useWatch } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 
 import { Field } from '@/src/components/Field/Field';
 import { FormInput } from '@/src/components/Field/FormInput';
@@ -19,32 +17,13 @@ import {
 
 import type { UseBookFormParams } from './hooks';
 
-import { READING_STATUSES } from '../../(constants)';
-import { useBooksForm } from './hooks';
-
-const READING_STATUS_OPTIONS = READING_STATUSES.map((value) => ({
-  label: value === 'Не прочитано' ? 'Хочу прочитать' : value,
-  value
-}));
+import { READING_STATUS_OPTIONS } from './constants';
+import { useBookForm } from './hooks';
 
 type BookFormProps = UseBookFormParams;
 
 export const BookForm = (props: BookFormProps) => {
-  const { form, functions, state } = useBooksForm(props);
-
-  const readingStatus = useWatch({ control: form.control, name: 'readingStatus' });
-  const cover = useWatch({ control: form.control, name: 'cover' }).trim();
-  const debouncedCover = useDebounceValue(cover, 350);
-  const [failedCover, setFailedCover] = useState<string>();
-  const isCoverUrl = /^https?:\/\//i.test(debouncedCover) && URL.canParse(debouncedCover);
-  const isLocalCover = /^\/(?![/\\])/.test(debouncedCover);
-  const previewSrc =
-    cover && (isCoverUrl || isLocalCover) && debouncedCover !== failedCover
-      ? debouncedCover
-      : '/book-cover.svg';
-  const isEditing = props.action === 'edit';
-  const showReadingFields = isEditing || readingStatus !== 'Не прочитано';
-  const showCurrentPage = isEditing || readingStatus === 'Читаю';
+  const { form, functions, state } = useBookForm(props);
 
   return (
     <form noValidate className='flex flex-col gap-5.5' onSubmit={functions.onSubmit}>
@@ -52,13 +31,15 @@ export const BookForm = (props: BookFormProps) => {
       <div className='grid gap-4'>
         <Image
           unoptimized
-          alt={previewSrc === '/book-cover.svg' ? 'Стандартная обложка' : 'Предпросмотр обложки'}
+          alt={
+            state.previewSrc === '/book-cover.svg' ? 'Стандартная обложка' : 'Предпросмотр обложки'
+          }
           className='h-[300px] w-[200px] max-w-full justify-self-center rounded-[18px] object-cover'
           height={300}
           referrerPolicy='no-referrer'
-          src={previewSrc}
+          src={state.previewSrc}
           width={200}
-          onError={() => setFailedCover(previewSrc)}
+          onError={functions.onCoverError}
         />
         <FormInput
           clearable
@@ -119,7 +100,7 @@ export const BookForm = (props: BookFormProps) => {
         control={form.control}
         name='readingStatus'
       />
-      {showReadingFields && (
+      {state.showReadingFields && (
         <div className='grid gap-4 min-[481px]:grid-cols-2'>
           <FormInput
             control={form.control}
@@ -131,7 +112,7 @@ export const BookForm = (props: BookFormProps) => {
             step={1}
             type='number'
           />
-          {showCurrentPage && (
+          {state.showCurrentPage && (
             <FormInput
               control={form.control}
               disabled={state.loading}

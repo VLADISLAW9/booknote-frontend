@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useDebounceValue } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 
 import type { BookResponseDto } from '@/generated/api';
 
@@ -23,7 +25,7 @@ interface BookEditFormParams {
 
 export type UseBookFormParams = BookAddFormParams | BookEditFormParams;
 
-export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
+export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
   const router = useRouter();
 
   const patchApiBookByIdMutation = usePatchApiBookByIdMutation();
@@ -44,6 +46,22 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
       readingStatus: initialValues?.readingStatus ?? 'Не прочитано'
     }
   });
+
+  const readingStatus = useWatch({ control: booksForm.control, name: 'readingStatus' });
+  const cover = useWatch({ control: booksForm.control, name: 'cover' }).trim();
+  const debouncedCover = useDebounceValue(cover, 350);
+  const [failedCover, setFailedCover] = useState<string>();
+  const isCoverUrl = /^https?:\/\//i.test(debouncedCover) && URL.canParse(debouncedCover);
+  const isLocalCover = /^\/(?![/\\])/.test(debouncedCover);
+  const previewSrc =
+    cover && (isCoverUrl || isLocalCover) && debouncedCover !== failedCover
+      ? debouncedCover
+      : '/book-cover.svg';
+  const isEditing = action === 'edit';
+  const showReadingFields = isEditing || readingStatus !== 'Не прочитано';
+  const showCurrentPage = isEditing || readingStatus === 'Читаю';
+
+  const onCoverError = () => setFailedCover(previewSrc);
 
   const onReadingStatusChange = (value: string) => {
     booksForm.setValue('readingStatus', booksFormSchema.shape.readingStatus.parse(value), {
@@ -90,9 +108,12 @@ export const useBooksForm = ({ action, initialValues }: UseBookFormParams) => {
 
   return {
     state: {
+      previewSrc,
+      showReadingFields,
+      showCurrentPage,
       loading: postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending
     },
     form: booksForm,
-    functions: { onReadingStatusChange, onSubmit }
+    functions: { onCoverError, onReadingStatusChange, onSubmit }
   };
 };

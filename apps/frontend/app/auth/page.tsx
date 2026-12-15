@@ -2,13 +2,8 @@ import Image from 'next/image';
 
 import { Button } from '@/src/components/ui/button';
 
-import { AuthTabs } from './AuthTabs';
-
-const GOOGLE_ERRORS = new Map([
-  ['unavailable', 'Вход через Google пока недоступен.'],
-  ['email-in-use', 'Этот email уже используется в Booknote. Войдите с паролем.'],
-  ['failed', 'Не удалось войти через Google. Попробуйте ещё раз.']
-]);
+import { AuthTabs } from './(components)';
+import { GOOGLE_ERRORS } from './(constants)';
 
 interface AuthPageProps {
   searchParams: Promise<{ google?: string | string[] }>;

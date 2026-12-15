@@ -1,45 +1,14 @@
-'use client';
-
 import type { ChangeEvent } from 'react';
 
 import { ResponseError } from '@siberiacancode/fetches';
-import { DownloadIcon, UploadIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { z } from 'zod';
 
 import { getApiBooks, postApiBooksImport } from '@/generated/api';
-import { Button } from '@/src/components/ui/button';
-import { Dialog, DialogContent, DialogTitle } from '@/src/components/ui/dialog';
 
-import { SettingsAction } from './SettingsAction';
+import { BACKUP_VERSION, libraryBackupSchema, MAX_FILE_SIZE } from '../constants';
 
-const BACKUP_VERSION = 1;
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const optionalBackupText = z.string().nullish();
-const optionalBackupPageCount = z.number().int().nonnegative().nullish();
-const libraryBackupSchema = z.object({
-  version: z.literal(BACKUP_VERSION),
-  books: z.array(
-    z.object({
-      title: z.string().trim().min(1),
-      author: z.string().trim().min(1),
-      genre: optionalBackupText,
-      totalPages: optionalBackupPageCount,
-      currentPage: optionalBackupPageCount,
-      readingStatus: z.preprocess(
-        (value) => (typeof value === 'string' ? value.trim() || undefined : (value ?? undefined)),
-        z.enum(['Не прочитано', 'Прочитано', 'Читаю']).optional()
-      ),
-      cover: optionalBackupText,
-      annotation: optionalBackupText,
-      startedAt: optionalBackupText,
-      finishedAt: optionalBackupText
-    })
-  )
-});
-
-export const LibraryBackup = () => {
+export const useLibraryBackup = () => {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File>();
@@ -144,69 +113,12 @@ export const LibraryBackup = () => {
     }
   };
 
-  return (
-    <section aria-labelledby='library-backup-heading' className='grid gap-3'>
-      <h2 className='text-base' id='library-backup-heading'>
-        Резервная копия
-      </h2>
-      <div className='divide-y divide-current/10 overflow-hidden rounded-3xl border border-current/10 bg-white/30'>
-        <SettingsAction
-          detail='JSON'
-          disabled={operation !== null}
-          icon={<DownloadIcon />}
-          onClick={exportLibrary}
-        >
-          {operation === 'export' ? 'Скачиваем копию…' : 'Скачать копию'}
-        </SettingsAction>
-        <SettingsAction
-          detail='JSON'
-          disabled={operation !== null}
-          icon={<UploadIcon />}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {operation === 'import' ? 'Импортируем книги…' : 'Импортировать книги'}
-        </SettingsAction>
-      </div>
-      <input
-        hidden
-        ref={fileInputRef}
-        accept='.json,application/json'
-        type='file'
-        onChange={selectFile}
-      />
-      <Dialog
-        open={Boolean(selectedFile)}
-        onOpenChange={(open) => {
-          if (!open) setSelectedFile(undefined);
-        }}
-      >
-        <DialogContent
-          aria-describedby={undefined}
-          className='max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto'
-        >
-          <DialogTitle>Импортировать книги?</DialogTitle>
-          <div className='grid gap-4'>
-            <p className='font-semibold wrap-anywhere'>{selectedFile?.name}</p>
-            <p>Книги из файла будут добавлены к коллекции. Повторный импорт создаст дубликаты.</p>
-            <div className='flex flex-wrap justify-end gap-2'>
-              <Button type='button' onClick={() => setSelectedFile(undefined)}>
-                Отмена
-              </Button>
-              <Button type='button' variant='default' onClick={importLibrary}>
-                Импортировать
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-      {feedback && (
-        <p
-          className={feedback.error ? 'text-sm text-danger' : 'text-sm'}
-          role={feedback.error ? 'alert' : 'status'}
-        >
-          {feedback.message}
-        </p>
-      )}
-    </section>
-  );
+  const closeDialog = () => setSelectedFile(undefined);
+  const chooseFile = () => fileInputRef.current?.click();
+
+  return {
+    refs: { fileInputRef },
+    state: { selectedFile, operation, feedback },
+    functions: { exportLibrary, importLibrary, selectFile, closeDialog, chooseFile }
+  };
 };

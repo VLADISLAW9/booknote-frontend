@@ -27,3 +27,8 @@ export const booksFormSchema = z
   });
 
 export type BooksFormValues = z.infer<typeof booksFormSchema>;
+
+export const READING_STATUS_OPTIONS = READING_STATUSES.map((value) => ({
+  label: value === 'Не прочитано' ? 'Хочу прочитать' : value,
+  value
+}));

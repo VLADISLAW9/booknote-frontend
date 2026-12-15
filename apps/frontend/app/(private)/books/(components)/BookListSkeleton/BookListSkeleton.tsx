@@ -1,10 +1,6 @@
 import { Card } from '@/src/components/ui/card';
 import { Skeleton } from '@/src/components/ui/skeleton';
 
-export const BookCountSkeleton = () => (
-  <Skeleton aria-hidden='true' className='mt-2.5 h-6 w-72 max-w-full rounded-full' />
-);
-
 export const BookListSkeleton = () => (
   <div className='mt-7 grid grid-cols-2 gap-3 min-[481px]:gap-5' role='status'>
     <span className='sr-only'>Загружаем книги…</span>

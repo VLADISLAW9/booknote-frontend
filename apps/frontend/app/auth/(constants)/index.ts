@@ -17,3 +17,14 @@ export const signupFormSchema = loginFormSchema
 
 export type LoginFormValues = z.infer<typeof loginFormSchema>;
 export type SignupFormValues = z.infer<typeof signupFormSchema>;
+
+export const AUTH_MODES = [
+  { label: 'Войти', value: 'login' },
+  { label: 'Регистрация', value: 'signup' }
+];
+
+export const GOOGLE_ERRORS = new Map([
+  ['unavailable', 'Вход через Google пока недоступен.'],
+  ['email-in-use', 'Этот email уже используется в Booknote. Войдите с паролем.'],
+  ['failed', 'Не удалось войти через Google. Попробуйте ещё раз.']
+]);

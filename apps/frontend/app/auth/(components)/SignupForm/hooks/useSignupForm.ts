@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form';
 import { usePostApiAuthRegisterMutation } from '@/generated/api';
 import { ROUTES } from '@/src/utils/constants';
 
-import type { SignupFormValues } from '../../../constants';
+import type { SignupFormValues } from '../../../(constants)';
 
-import { signupFormSchema } from '../../../constants';
+import { signupFormSchema } from '../../../(constants)';
 
 export const useSignupForm = () => {
   const router = useRouter();

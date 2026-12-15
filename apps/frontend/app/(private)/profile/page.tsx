@@ -6,11 +6,13 @@ import { getApiAuthMe, getApiBooks } from '@/generated/api';
 import { Card } from '@/src/components/ui/card';
 import { ROUTES } from '@/src/utils/constants';
 
-import { DeleteAccountButton } from './DeleteAccountButton';
-import { EditProfileButton } from './EditProfileButton';
-import { LibraryBackup } from './LibraryBackup';
-import { LogoutButton } from './LogoutButton';
-import { ProfileAvatar } from './ProfileAvatar';
+import {
+  DeleteAccountButton,
+  EditProfileButton,
+  LibraryBackup,
+  LogoutButton,
+  ProfileAvatar
+} from './(components)';
 
 export const dynamic = 'force-dynamic';
 

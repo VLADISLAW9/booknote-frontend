@@ -1,6 +1,6 @@
 import { Skeleton } from '@/src/components/ui/skeleton';
 
-import { BookCountSkeleton, BookListSkeleton } from './(components)/LibrarySkeleton';
+import { BookCountSkeleton, BookListSkeleton } from './(components)';
 
 const BooksLoading = () => (
   <>

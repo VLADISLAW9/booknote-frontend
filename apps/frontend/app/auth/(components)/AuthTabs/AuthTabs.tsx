@@ -2,12 +2,9 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
 
-import { LoginForm, SignupForm } from './(components)';
-
-const AUTH_MODES = [
-  { label: 'Войти', value: 'login' },
-  { label: 'Регистрация', value: 'signup' }
-];
+import { AUTH_MODES } from '../../(constants)';
+import { LoginForm } from '../LoginForm';
+import { SignupForm } from '../SignupForm';
 
 export const AuthTabs = () => (
   <Tabs className='grid gap-8' defaultValue='login'>

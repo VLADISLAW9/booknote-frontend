@@ -3,17 +3,13 @@
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 
-import { READING_STATUSES } from '../../(constants)';
-import { useBookSearchInput } from './hooks/useBookSearchInput';
-
-const READING_STATUS_FILTERS = [
-  { label: 'Все', value: '' },
-  ...READING_STATUSES.map((value) => ({ label: value, value }))
-];
+import { READING_STATUS_FILTERS } from './constants';
+import { useBookSearchInput } from './hooks';
 
 export const BookSearchInput = () => {
   const { state, functions } = useBookSearchInput();
-  const activeStatus = READING_STATUSES.find((status) => status === state.status) ?? '';
+  const activeStatus =
+    READING_STATUS_FILTERS.find((filter) => filter.value === state.status)?.value ?? '';
 
   return (
     <div className='mt-6.5 grid gap-4.5'>

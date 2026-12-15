@@ -28,4 +28,5 @@ const PrivateError = ({ reset }: PrivateErrorProps) => {
     </div>
   );
 };
+
 export default PrivateError;
