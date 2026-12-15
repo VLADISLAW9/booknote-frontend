@@ -1,6 +1,8 @@
-import { LibraryBigIcon, PlusIcon, ShuffleIcon, User2Icon } from 'lucide-react';
+import { LibraryBigIcon, PlusIcon, User2Icon } from 'lucide-react';
 
 import { ROUTES } from '@/src/utils/constants';
+
+import { MysteryBookIcon } from '../MysteryBookIcon';
 
 export const NAVIGATION_ITEMS = [
   {
@@ -16,7 +18,7 @@ export const NAVIGATION_ITEMS = [
   {
     href: ROUTES.DECK,
     label: 'Что почитать?',
-    Icon: ShuffleIcon
+    Icon: MysteryBookIcon
   },
   {
     href: ROUTES.PROFILE,

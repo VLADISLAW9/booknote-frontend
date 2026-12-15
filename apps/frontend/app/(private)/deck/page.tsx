@@ -10,19 +10,17 @@ import { ROUTES } from '@/src/utils/constants';
 
 import { loadBooks } from '../books/(helpers)';
 import { BookDeck } from './(components)';
-import { shuffleBooks } from './(helpers)';
 
 export const dynamic = 'force-dynamic';
 
 const DeckPage = async () => {
   const books = await loadBooks({ readingStatus: 'Не прочитано' });
-  const deck = shuffleBooks(books);
 
   return (
     <section className='mx-auto max-w-sm text-center'>
       <h1>Что почитать?</h1>
-      {deck.length ? (
-        <BookDeck key={JSON.stringify(deck.map((book) => book.id))} books={deck} />
+      {books.length ? (
+        <BookDeck key={JSON.stringify(books.map((book) => book.id))} books={books} />
       ) : (
         <EmptyState className='mt-8 gap-3 rounded-3xl p-6'>
           <EmptyStateTitle>Колода пуста</EmptyStateTitle>

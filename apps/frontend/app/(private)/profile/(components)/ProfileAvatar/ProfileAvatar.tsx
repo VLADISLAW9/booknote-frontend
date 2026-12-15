@@ -10,10 +10,10 @@ interface ProfileAvatarProps {
 }
 
 export const ProfileAvatar = ({ size, url }: ProfileAvatarProps) => (
-  <Avatar className='rounded-3xl border border-current/15' style={{ width: size, height: size }}>
+  <Avatar className='rounded-3xl ring-1 ring-brand/12' style={{ width: size, height: size }}>
     {url && <AvatarImage alt='' className='object-cover' referrerPolicy='no-referrer' src={url} />}
-    <AvatarFallback>
-      <UserRound aria-hidden='true' size={size / 3} />
+    <AvatarFallback className='rounded-none border-0 shadow-none'>
+      <UserRound aria-hidden='true' className='text-brand' size={size / 3} strokeWidth={1.6} />
     </AvatarFallback>
   </Avatar>
 );
