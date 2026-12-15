@@ -1,12 +1,15 @@
 'use client';
 
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { useMutationObserver, useResizeObserver } from '@siberiacancode/reactuse';
 import * as React from 'react';
 
 import type { LiquidProps } from '@/src/lib/liquid-glass/material';
 
 import { liquidProps, resolveVariant } from '@/src/lib/liquid-glass/material';
 import { cn } from '@/src/lib/utils';
+
+const TAB_ATTRIBUTES = ['data-state'];
 
 const Tabs = TabsPrimitive.Root;
 
@@ -31,28 +34,24 @@ const TabsList = ({
   const liquid = v.variant === 'liquid';
 
   // Slide the glass pill under the active trigger.
-  React.useEffect(() => {
-    const el = listRef.current;
-    if (!liquid || !el) return;
-    const place = () => {
-      const a = el.querySelector<HTMLElement>('[data-state="active"]');
-      if (!a || !pillRef.current) return;
-      Object.assign(pillRef.current.style, {
-        left: `${a.offsetLeft}px`,
-        width: `${a.offsetWidth}px`,
-        opacity: '1'
-      });
-    };
-    place();
-    const mo = new MutationObserver(place);
-    mo.observe(el, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    return () => {
-      mo.disconnect();
-      ro.disconnect();
-    };
-  }, [liquid]);
+  const positionPill = () => {
+    const active = listRef.current?.querySelector<HTMLElement>('[data-state="active"]');
+    if (!active || !pillRef.current) return;
+    Object.assign(pillRef.current.style, {
+      left: `${active.offsetLeft}px`,
+      width: `${active.offsetWidth}px`,
+      opacity: '1'
+    });
+  };
+
+  useMutationObserver(listRef, {
+    enabled: liquid,
+    subtree: true,
+    attributes: true,
+    attributeFilter: TAB_ATTRIBUTES,
+    onChange: positionPill
+  });
+  useResizeObserver(listRef, { enabled: liquid, onChange: positionPill });
 
   const base =
     'group/tabs relative inline-flex items-center justify-center p-1 text-muted-foreground';

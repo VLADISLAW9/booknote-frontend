@@ -9,7 +9,7 @@ import { SettingsAction } from '../SettingsAction/SettingsAction';
 import { useLibraryBackup } from './hooks';
 
 export const LibraryBackup = () => {
-  const { state, functions, refs } = useLibraryBackup();
+  const { state, functions } = useLibraryBackup();
 
   return (
     <section aria-labelledby='library-backup-heading' className='grid gap-3'>
@@ -34,13 +34,6 @@ export const LibraryBackup = () => {
           {state.operation === 'import' ? 'Импортируем книги…' : 'Импортировать книги'}
         </SettingsAction>
       </div>
-      <input
-        hidden
-        ref={refs.fileInputRef}
-        accept='.json,application/json'
-        type='file'
-        onChange={functions.selectFile}
-      />
       <Dialog
         open={Boolean(state.selectedFile)}
         onOpenChange={(open) => {

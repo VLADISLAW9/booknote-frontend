@@ -1,8 +1,7 @@
-import type { ChangeEvent } from 'react';
-
 import { ResponseError } from '@siberiacancode/fetches';
+import { useFileDialog } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { getApiBooks, postApiBooksImport } from '@/generated/api';
 
@@ -10,8 +9,6 @@ import { BACKUP_VERSION, libraryBackupSchema, MAX_FILE_SIZE } from '../constants
 
 export const useLibraryBackup = () => {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File>();
   const [operation, setOperation] = useState<'export' | 'import' | null>(null);
   const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
 
@@ -60,30 +57,31 @@ export const useLibraryBackup = () => {
     }
   };
 
-  const selectFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = '';
-    if (!file) return;
+  const fileDialog = useFileDialog(
+    (files) => {
+      const file = files?.[0];
+      if (!file) return;
+      if (file.size > MAX_FILE_SIZE) {
+        setFeedback({ error: true, message: 'Файл должен быть не больше 5 МБ.' });
+        return;
+      }
+      setFeedback(undefined);
+    },
+    { accept: '.json,application/json', multiple: false, reset: true }
+  );
 
-    if (file.size > MAX_FILE_SIZE) {
-      setFeedback({ error: true, message: 'Файл должен быть не больше 5 МБ.' });
-      return;
-    }
-
-    setFeedback(undefined);
-    setSelectedFile(file);
-  };
+  const file = fileDialog.value?.[0];
+  const selectedFile = file && file.size <= MAX_FILE_SIZE ? file : undefined;
 
   const importLibrary = async () => {
     if (!selectedFile) return;
 
-    const file = selectedFile;
-    setSelectedFile(undefined);
+    fileDialog.reset();
     setFeedback(undefined);
     setOperation('import');
 
     try {
-      const contents: unknown = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      const contents: unknown = JSON.parse((await selectedFile.text()).replace(/^\uFEFF/, ''));
       const backup = libraryBackupSchema.safeParse(contents);
       if (!backup.success) {
         const bookIndex = backup.error.issues[0]?.path[1];
@@ -113,12 +111,13 @@ export const useLibraryBackup = () => {
     }
   };
 
-  const closeDialog = () => setSelectedFile(undefined);
-  const chooseFile = () => fileInputRef.current?.click();
-
   return {
-    refs: { fileInputRef },
     state: { selectedFile, operation, feedback },
-    functions: { exportLibrary, importLibrary, selectFile, closeDialog, chooseFile }
+    functions: {
+      exportLibrary,
+      importLibrary,
+      closeDialog: fileDialog.reset,
+      chooseFile: () => fileDialog.open()
+    }
   };
 };

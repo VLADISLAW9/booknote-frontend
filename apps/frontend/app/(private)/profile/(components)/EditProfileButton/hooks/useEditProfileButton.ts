@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounceValue } from '@siberiacancode/reactuse';
+import { useDebounceValue, useDisclosure } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import type { PublicUserResponseDto } from '@/generated/api';
@@ -18,7 +17,7 @@ export interface UseEditProfileButtonParams {
 
 export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const dialog = useDisclosure();
   const updateProfile = usePatchApiAuthMeMutation();
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -31,7 +30,7 @@ export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
 
   const openForm = () => {
     form.reset({ name: params.user.name, avatarUrl: params.user.avatarUrl ?? '' });
-    setOpen(true);
+    dialog.open();
   };
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -39,7 +38,7 @@ export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
       await updateProfile.mutateAsync({
         body: { name: values.name, avatarUrl: values.avatarUrl || null }
       });
-      setOpen(false);
+      dialog.close();
       router.refresh();
     } catch {
       form.setError('root', {
@@ -51,10 +50,10 @@ export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
   return {
     form,
     state: {
-      open,
+      open: dialog.opened,
       isPending: updateProfile.isPending,
       previewUrl: avatarPreview.success ? avatarPreview.data : null
     },
-    functions: { openForm, setOpen, onSubmit }
+    functions: { openForm, onOpenChange: dialog.toggle, onSubmit }
   };
 };

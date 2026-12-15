@@ -3,8 +3,9 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { Control, FieldPath, FieldValues } from 'react-hook-form';
 
+import { useBoolean } from '@siberiacancode/reactuse';
 import { EyeIcon, EyeOffIcon, XIcon } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useController } from 'react-hook-form';
 
 import { Button } from '@/src/components/ui/button';
@@ -34,7 +35,7 @@ export const FormInput = <T extends FieldValues>({
   ...props
 }: FormInputProps<T>) => {
   const id = useId();
-  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [passwordVisible, togglePassword] = useBoolean();
   const { field, fieldState } = useController({ control, name });
   const value = String(Number.isNaN(field.value) ? '' : (field.value ?? ''));
   const canClear = clearable && Boolean(value) && type !== 'password';
@@ -96,7 +97,7 @@ export const FormInput = <T extends FieldValues>({
             size='icon'
             type='button'
             variant='ghost'
-            onClick={() => setPasswordVisible((visible) => !visible)}
+            onClick={() => togglePassword()}
           >
             {passwordVisible ? <EyeOffIcon /> : <EyeIcon />}
           </Button>

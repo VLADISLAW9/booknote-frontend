@@ -12,7 +12,7 @@ import { useHeader } from './hooks';
 export const Header = () => {
   const { state } = useHeader();
   return (
-    <header className='pointer-events-none absolute inset-x-0 top-0 z-1 py-5'>
+    <header className='pointer-events-none absolute inset-x-0 top-0 z-1 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-5'>
       <div
         aria-hidden='true'
         className='absolute inset-x-0 top-0 bottom-[-0.75rem] -z-1 mask-[linear-gradient(to_bottom,black_0%,black_48%,transparent_100%)] backdrop-blur-xl'

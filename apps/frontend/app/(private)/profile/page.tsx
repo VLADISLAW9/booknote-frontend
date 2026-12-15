@@ -9,6 +9,7 @@ import { ROUTES } from '@/src/utils/constants';
 import {
   DeleteAccountButton,
   EditProfileButton,
+  InstallAppButton,
   LibraryBackup,
   LogoutButton,
   ProfileAvatar
@@ -96,6 +97,7 @@ const ProfilePage = async () => {
           Аккаунт
         </h2>
         <div className='divide-y divide-current/10 overflow-hidden rounded-3xl border border-current/10 bg-white/30'>
+          <InstallAppButton />
           <LogoutButton />
           <DeleteAccountButton />
         </div>

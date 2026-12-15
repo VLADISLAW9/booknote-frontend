@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     output: 'standalone',
     outputFileTracingRoot: resolve(__dirname, '../..')
   }),
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }]
+      }
+    ];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: 'http://backend:8000/api/:path*' }];
   }

@@ -64,6 +64,10 @@
 
 @layer base {
   body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+
+  body {
     @apply bg-[#eaf3ed] font-sans text-ink;
   }
   h1 {

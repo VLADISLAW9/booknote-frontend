@@ -20,7 +20,7 @@ export const EditProfileButton = (props: UseEditProfileButtonParams) => {
         <Pencil aria-hidden='true' data-icon='inline-start' />
         <span className='text-base font-semibold'>Редактировать профиль</span>
       </Button>
-      <Dialog open={state.open} onOpenChange={functions.setOpen}>
+      <Dialog open={state.open} onOpenChange={functions.onOpenChange}>
         <DialogContent
           aria-describedby={undefined}
           className='max-h-[90dvh] w-[calc(100%_-_2rem)] overflow-y-auto'

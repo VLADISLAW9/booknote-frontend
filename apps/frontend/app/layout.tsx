@@ -1,11 +1,20 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import { Provider } from '@/src/components';
 
 import './globals.css';
 
-export const metadata: Metadata = { title: 'Booknote' };
+export const metadata: Metadata = {
+  title: 'Booknote',
+  appleWebApp: { capable: true, title: 'Booknote', statusBarStyle: 'default' },
+  icons: { apple: '/booknote-180.png', icon: '/booknote-192.png' }
+};
+
+export const viewport: Viewport = {
+  themeColor: '#15765e',
+  viewportFit: 'cover'
+};
 
 interface RootLayoutProps {
   children: ReactNode;

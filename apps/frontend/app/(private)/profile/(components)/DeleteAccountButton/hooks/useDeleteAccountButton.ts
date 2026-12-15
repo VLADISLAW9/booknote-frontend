@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ResponseError } from '@siberiacancode/fetches';
-import { useState } from 'react';
+import { useDisclosure } from '@siberiacancode/reactuse';
 import { useForm } from 'react-hook-form';
 
 import { deleteApiAuthMe } from '@/generated/api';
@@ -11,7 +11,7 @@ import type { DeleteAccountValues } from '../constants';
 import { deleteAccountSchema } from '../constants';
 
 export const useDeleteAccountButton = () => {
-  const [open, setOpen] = useState(false);
+  const dialog = useDisclosure();
   const form = useForm<DeleteAccountValues>({
     resolver: zodResolver(deleteAccountSchema),
     defaultValues: { email: '', password: '' }
@@ -24,7 +24,7 @@ export const useDeleteAccountButton = () => {
       form.reset();
     }
 
-    setOpen(nextOpen);
+    dialog.toggle(nextOpen);
   };
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -41,5 +41,5 @@ export const useDeleteAccountButton = () => {
     }
   });
 
-  return { form, state: { open }, functions: { onOpenChange, onSubmit } };
+  return { form, state: { open: dialog.opened }, functions: { onOpenChange, onSubmit } };
 };

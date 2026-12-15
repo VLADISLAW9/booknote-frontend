@@ -28,6 +28,10 @@ Follow each application's existing formatting. Do not mix unrelated refactors
 with infrastructure changes. Shared packages should be introduced when code is
 actually shared, not preemptively.
 
+Before implementing frontend logic, check whether the installed version of
+`@siberiacancode/reactuse` provides a suitable hook. Prefer it when it simplifies
+the code and preserves behavior, including SSR, hydration, updates, and cleanup.
+
 Do not commit secrets, local environment files, SQLite databases, or generated
 build artifacts. Keep changes focused and use clear, imperative commit subjects.
 PR descriptions should explain the resulting behavior and include validation.
