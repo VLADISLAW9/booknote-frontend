@@ -1,38 +1,46 @@
-import type { loadBooks } from '../../(helpers)';
+import { SearchXIcon } from 'lucide-react';
+import Link from 'next/link';
+
+import type { BookResponseDto } from '@/generated/api';
+
+import { Button } from '@/src/components/ui/button';
+import { ROUTES } from '@/src/utils/constants';
 
 import { BookItem } from '../BookItem/BookItem';
 
 interface BookResultsProps {
-  booksPromise: ReturnType<typeof loadBooks>;
-  filtered: boolean;
+  books: BookResponseDto[];
 }
 
-export const BookResults = async ({ booksPromise, filtered }: BookResultsProps) => {
-  const books = await booksPromise;
+export const BookResults = ({ books }: BookResultsProps) => {
+  if (!books.length) {
+    return (
+      <div className='grid justify-items-center gap-3 py-12 text-center'>
+        <SearchXIcon aria-hidden='true' className='size-9 text-muted' strokeWidth={1.5} />
+        <h2 role='status'>Книг не найдено</h2>
+        <Button asChild variant='liquid'>
+          <Link replace href={ROUTES.BOOKS} scroll={false}>
+            Сбросить поиск и фильтры
+          </Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <>
-      {!books.length && (
-        <p role='status'>
-          {filtered
-            ? 'По этим условиям книг не найдено.'
-            : 'Библиотека пока пуста. Добавьте первую книгу.'}
-        </p>
-      )}
-      <div className='mt-7 grid grid-cols-2 gap-3 min-[481px]:gap-5'>
-        {books.map((book) => (
-          <BookItem
-            key={book.id}
-            author={book.author}
-            cover={book.cover}
-            currentPage={book.currentPage}
-            finishedAt={book.finishedAt}
-            id={book.id}
-            title={book.title}
-            totalPages={book.totalPages}
-          />
-        ))}
-      </div>
-    </>
+    <div className='mt-7 grid grid-cols-2 gap-3 min-[481px]:gap-5'>
+      {books.map((book) => (
+        <BookItem
+          key={book.id}
+          author={book.author}
+          cover={book.cover}
+          currentPage={book.currentPage}
+          finishedAt={book.finishedAt}
+          id={book.id}
+          title={book.title}
+          totalPages={book.totalPages}
+        />
+      ))}
+    </div>
   );
 };

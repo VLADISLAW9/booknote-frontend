@@ -1,14 +1,6 @@
-import { Suspense } from 'react';
-
 import type { BooksQuery } from './(helpers)';
 
-import {
-  BookCount,
-  BookCountSkeleton,
-  BookListSkeleton,
-  BookResults,
-  BookSearchInput
-} from './(components)';
+import { BookCount, BookResults, BookSearchInput, EmptyLibrary } from './(components)';
 import { loadBooks } from './(helpers)';
 
 interface BooksPageProps {
@@ -16,21 +8,18 @@ interface BooksPageProps {
 }
 
 const BooksPage = async ({ searchParams }: BooksPageProps) => {
-  const { readingStatus, title } = await searchParams;
-  const query = { readingStatus, title: title?.trim() };
-  const queryKey = JSON.stringify(query);
-  const booksPromise = loadBooks(query);
+  const params = await searchParams;
+  const title = params.title?.trim();
+  const books = await loadBooks({ readingStatus: params.readingStatus, title });
+
+  if (!books.length && !title && !params.readingStatus) return <EmptyLibrary />;
 
   return (
     <>
       <h1>Ваша библиотека</h1>
-      <Suspense key={queryKey} fallback={<BookCountSkeleton />}>
-        <BookCount booksPromise={booksPromise} />
-      </Suspense>
+      <BookCount count={books.length} />
       <BookSearchInput />
-      <Suspense key={`${queryKey}-results`} fallback={<BookListSkeleton />}>
-        <BookResults booksPromise={booksPromise} filtered={Boolean(query.title || readingStatus)} />
-      </Suspense>
+      <BookResults books={books} />
     </>
   );
 };

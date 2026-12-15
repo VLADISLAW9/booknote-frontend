@@ -22,6 +22,17 @@ Keep SQLite files, secrets, build output, and Turbo cache out of Git.
 
 ## Shared conventions
 
+Before writing code, review the workspace's `package.json`, configuration, and
+similar features. Follow the project's existing stack, module structure, naming,
+and formatting conventions. Reuse existing components, hooks, services, and
+utilities. Introduce new dependencies or patterns only when the current stack
+cannot meet the requirement, and explain why.
+
+Style frontend components with Tailwind CSS v4 utility classes in `className`.
+Reuse UI components and their variants from `apps/frontend/src/components/ui`.
+Keep shared design tokens and global styles in `apps/frontend/app/globals.css`.
+Do not add CSS Modules, component stylesheets, or CSS-in-JS libraries.
+
 Keep application code and configuration inside its workspace. Use TypeScript,
 React function components on the frontend, and NestJS modules on the backend.
 Follow each application's existing formatting. Do not mix unrelated refactors
