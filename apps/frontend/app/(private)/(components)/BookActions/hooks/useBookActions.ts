@@ -6,7 +6,11 @@ import { toast } from 'sonner';
 import { useDeleteApiBookByIdMutation } from '@/generated/api';
 import { ROUTES } from '@/src/utils/constants';
 
-export const useBookActions = (bookId: string) => {
+interface UseBookActionsParams {
+  bookId: string;
+}
+
+export const useBookActions = ({ bookId }: UseBookActionsParams) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialog = useDisclosure();
   const router = useRouter();

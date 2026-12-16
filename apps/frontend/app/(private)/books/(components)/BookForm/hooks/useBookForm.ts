@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounceValue, useMount } from '@siberiacancode/reactuse';
+import { useBoolean, useDebounceValue, useMount } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -71,7 +71,7 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
     if (action === 'add') setHeaderActions(document.getElementById('header-actions'));
   });
 
-  const [scanning, setScanning] = useState(false);
+  const [scanning, toggleScanning] = useBoolean();
   const [searching, setSearching] = useState(false);
   const [pendingBook, setPendingBook] = useState<BookLookupDto>();
   const applyBook = (book: BookLookupDto) => {
@@ -95,7 +95,7 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
     toast.success('Книга найдена. Проверьте данные перед добавлением.');
   };
   const lookup = async (isbn: string) => {
-    setScanning(false);
+    toggleScanning(false);
     const current = booksForm.getValues();
     const hasDetails = Boolean(
       current.title ||
@@ -186,8 +186,8 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
     functions: {
       replaceBook: () => pendingBook && applyBook(pendingBook),
       cancelReplace: () => setPendingBook(undefined),
-      openScanner: () => setScanning(true),
-      closeScanner: () => setScanning(false),
+      openScanner: () => toggleScanning(true),
+      closeScanner: () => toggleScanning(false),
       lookup,
       onCoverError,
       onReadingStatusChange,

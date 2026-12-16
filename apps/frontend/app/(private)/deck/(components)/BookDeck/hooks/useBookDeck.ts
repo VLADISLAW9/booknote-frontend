@@ -7,7 +7,11 @@ import { CARD_ANGLE } from '../constants';
 
 const SPIN_STEPS = 16;
 
-export const useBookDeck = (books: BookResponseDto[]) => {
+interface UseBookDeckParams {
+  books: BookResponseDto[];
+}
+
+export const useBookDeck = ({ books }: UseBookDeckParams) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
   const [book, setBook] = useState<BookResponseDto>();

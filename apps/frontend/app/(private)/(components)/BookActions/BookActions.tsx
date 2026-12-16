@@ -24,7 +24,7 @@ interface BookActionsProps {
 }
 
 export const BookActions = ({ bookId }: BookActionsProps) => {
-  const { state, refs, functions } = useBookActions(bookId);
+  const { state, refs, functions } = useBookActions({ bookId });
 
   return (
     <>

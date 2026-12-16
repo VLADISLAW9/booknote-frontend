@@ -17,7 +17,7 @@ interface BookDeckProps {
 }
 
 export const BookDeck = ({ books }: BookDeckProps) => {
-  const { state, functions, refs } = useBookDeck(books);
+  const { state, functions, refs } = useBookDeck({ books });
   const { book, isSpinning } = state;
 
   return (

@@ -9,7 +9,8 @@ interface BookScannerProps {
 }
 
 export const BookScanner = ({ onScan, onClose }: BookScannerProps) => {
-  const { refs, state } = useBookScanner(onScan);
+  const { refs, state } = useBookScanner({ onScan });
+
   return (
     <Dialog
       open

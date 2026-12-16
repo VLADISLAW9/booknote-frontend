@@ -4,7 +4,11 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { isBookIsbn } from '../../BookForm/constants';
 
-export const useBookScanner = (onScan: (isbn: string) => void) => {
+interface UseBookScannerParams {
+  onScan: (isbn: string) => void;
+}
+
+export const useBookScanner = ({ onScan }: UseBookScannerParams) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [message, setMessage] = useState('Наведите камеру на штрихкод на обороте книги');
   const handleScan = useEffectEvent(onScan);
@@ -13,19 +17,24 @@ export const useBookScanner = (onScan: (isbn: string) => void) => {
     let disposed = false;
     let stream: MediaStream | undefined;
     let controls: IScannerControls | undefined;
+
     const stop = () => {
       controls?.stop();
       stream?.getTracks().forEach((track) => track.stop());
     };
+
     const start = async () => {
       const { BrowserMultiFormatOneDReader, BarcodeFormat } = await import('@zxing/browser');
+
       if (disposed) return;
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } },
         audio: false
       });
+
       if (disposed || !videoRef.current) return stop();
       const reader = new BrowserMultiFormatOneDReader();
+
       controls = await reader.decodeFromStream(stream, videoRef.current, (result, _, scanner) => {
         if (disposed || !result) return;
         const isbn = result.getText();
