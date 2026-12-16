@@ -26,6 +26,7 @@ import {
   SelectValue
 } from '@/src/components/ui/select';
 import { Textarea } from '@/src/components/ui/textarea';
+import { cn } from '@/src/lib/utils';
 
 import type { UseBookFormParams } from './hooks';
 
@@ -154,7 +155,7 @@ export const BookForm = (props: BookFormProps) => {
         name='readingStatus'
       />
 
-      <div className='grid gap-4 min-[481px]:grid-cols-2'>
+      <div className={cn('grid gap-4', state.showCurrentPage && 'min-[481px]:grid-cols-2')}>
         <FormInput
           control={form.control}
           disabled={state.loading}
@@ -172,6 +173,7 @@ export const BookForm = (props: BookFormProps) => {
             label='Текущая страница'
             min={0}
             name='currentPage'
+            placeholder='Например, 42'
             step={1}
             type='number'
           />
@@ -183,6 +185,7 @@ export const BookForm = (props: BookFormProps) => {
           disabled={state.loading}
           label='Издательство'
           name='publisher'
+          placeholder='Например, МИФ'
         />
         <FormInput
           control={form.control}
@@ -190,6 +193,7 @@ export const BookForm = (props: BookFormProps) => {
           inputMode='numeric'
           label='Год издания'
           name='publishedYear'
+          placeholder='Например, 2024'
         />
       </div>
       <div className='grid gap-3 min-[380px]:grid-cols-2'>

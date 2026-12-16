@@ -17,12 +17,12 @@ const DeckPage = async () => {
   const books = await loadBooks({ readingStatus: 'Не прочитано' });
 
   return (
-    <section className='mx-auto max-w-sm text-center'>
+    <section className='text-center'>
       <h1>Что почитать?</h1>
       {books.length ? (
         <BookDeck key={JSON.stringify(books.map((book) => book.id))} books={books} />
       ) : (
-        <EmptyState className='mt-8 gap-3 rounded-3xl p-6'>
+        <EmptyState className='mx-auto mt-8 max-w-sm gap-3 rounded-3xl p-6'>
           <EmptyStateTitle>Колода пуста</EmptyStateTitle>
           <EmptyStateDescription>Добавьте книгу со статусом «Не прочитано».</EmptyStateDescription>
           <Button asChild variant='default'>

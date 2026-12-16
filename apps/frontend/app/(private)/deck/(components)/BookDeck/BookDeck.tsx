@@ -24,7 +24,7 @@ export const BookDeck = ({ books }: BookDeckProps) => {
     <div className='mt-4 flex flex-col items-center gap-4'>
       <div
         ref={refs.carousel}
-        className='relative h-64 w-full cursor-grab touch-pan-y select-none overflow-hidden mask-[linear-gradient(to_right,transparent,black_16%,black_84%,transparent)] active:cursor-grabbing'
+        className='relative h-64 w-full sm:h-80 cursor-grab touch-pan-y select-none overflow-hidden mask-[linear-gradient(to_right,transparent,black_16%,black_84%,transparent)] active:cursor-grabbing'
       >
         <div
           ref={refs.trackRef}
@@ -54,7 +54,7 @@ export const BookDeck = ({ books }: BookDeckProps) => {
           ))}
         </div>
       </div>
-      <div aria-live='polite' className='w-full empty:hidden'>
+      <div aria-live='polite' className='w-full max-w-sm empty:hidden'>
         {book && (
           <div className='grid justify-items-center gap-1 wrap-anywhere'>
             <h2>{book.title}</h2>
