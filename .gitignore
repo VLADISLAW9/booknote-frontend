@@ -20,3 +20,5 @@ apps/backend/data/*.sqlite-*
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+
+graphify-out/

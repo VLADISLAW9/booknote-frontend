@@ -16,13 +16,13 @@ export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgress
 
   return (
     <>
-      <Button className='text-base' onClick={features.changeProgressModal.open}>
+      <Button className='text-base' onClick={functions.openDialog}>
         Обновить
       </Button>
       <Dialog
         open={features.changeProgressModal.opened}
         onOpenChange={(open) =>
-          open ? features.changeProgressModal.open() : features.changeProgressModal.close()
+          open ? functions.openDialog() : features.changeProgressModal.close()
         }
       >
         <DialogContent

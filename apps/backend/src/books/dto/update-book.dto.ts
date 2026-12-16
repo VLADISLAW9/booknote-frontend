@@ -6,6 +6,15 @@ export class UpdateBookDto {
   @ApiPropertyOptional({ example: 'Clean Architecture' })
   title?: string;
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  isbn?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  publisher?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  publishedYear?: string | null;
+
   @ApiPropertyOptional({ example: 'Robert C. Martin' })
   author?: string;
 

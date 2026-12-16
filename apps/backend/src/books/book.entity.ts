@@ -19,6 +19,15 @@ export class Book {
   @Column()
   title!: string;
 
+  @Column({ type: 'varchar', nullable: true })
+  isbn!: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  publisher!: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  publishedYear!: string | null;
+
   @Column()
   author!: string;
 

@@ -1,0 +1,16 @@
+.git/
+.agents/
+node_modules/
+.next/
+.turbo/
+dist/
+build/
+coverage/
+graphify-out/
+apps/backend/data/
+apps/frontend/generated/
+.env*
+*.pem
+*.sqlite*
+*.tsbuildinfo
+yarn.lock

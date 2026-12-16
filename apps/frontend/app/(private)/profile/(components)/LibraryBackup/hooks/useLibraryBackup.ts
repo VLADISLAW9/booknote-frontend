@@ -27,6 +27,9 @@ export const useLibraryBackup = () => {
         currentPage: book.currentPage,
         readingStatus: book.readingStatus,
         cover: book.cover,
+        isbn: book.isbn,
+        publisher: book.publisher,
+        publishedYear: book.publishedYear,
         annotation: book.annotation,
         startedAt: book.startedAt,
         finishedAt: book.finishedAt

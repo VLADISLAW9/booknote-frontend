@@ -26,6 +26,7 @@ export const Header = () => {
           <Logotype />
           <span>Booknote</span>
         </Link>
+        <div className='pointer-events-auto empty:hidden' id='header-actions' />
         {state.editingBookId && (
           <Button asChild className='pointer-events-auto' size='icon'>
             <Link aria-label='Закрыть редактирование' href={ROUTES.BOOK(state.editingBookId)}>

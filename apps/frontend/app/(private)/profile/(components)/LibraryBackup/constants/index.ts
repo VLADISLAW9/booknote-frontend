@@ -18,6 +18,9 @@ export const libraryBackupSchema = z.object({
         z.enum(['Не прочитано', 'Прочитано', 'Читаю']).optional()
       ),
       cover: optionalBackupText,
+      isbn: optionalBackupText,
+      publisher: optionalBackupText,
+      publishedYear: optionalBackupText,
       annotation: optionalBackupText,
       startedAt: optionalBackupText,
       finishedAt: optionalBackupText

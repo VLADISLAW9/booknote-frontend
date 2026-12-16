@@ -9,6 +9,15 @@ export class BookResponseDto {
   @ApiProperty({ example: 'Clean Architecture' })
   title!: string;
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  isbn?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  publisher?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  publishedYear?: string | null;
+
   @ApiProperty({ example: 'Robert C. Martin' })
   author!: string;
 

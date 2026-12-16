@@ -46,3 +46,12 @@ the code and preserves behavior, including SSR, hydration, updates, and cleanup.
 Do not commit secrets, local environment files, SQLite databases, or generated
 build artifacts. Keep changes focused and use clear, imperative commit subjects.
 PR descriptions should explain the resulting behavior and include validation.
+
+## Graphify
+
+Use the project Graphify skill when asked to run Graphify. For architecture
+questions and changes spanning both applications, start with the local graph
+when available. Verify relevant behavior in the source files.
+
+Run `graphify update .` to build or refresh the local code graph after code
+changes. Generated graph files live in `graphify-out/` and are ignored by Git.

@@ -1,13 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDebounceValue } from '@siberiacancode/reactuse';
+import { useDebounceValue, useMount } from '@siberiacancode/reactuse';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import type { BookResponseDto } from '@/generated/api';
+import type { BookLookupDto, BookResponseDto } from '@/generated/api';
 
-import { usePatchApiBookByIdMutation, usePostApiBooksMutation } from '@/generated/api';
+import {
+  getApiBooksIsbnByIsbn,
+  usePatchApiBookByIdMutation,
+  usePostApiBooksMutation
+} from '@/generated/api';
 import { ROUTES } from '@/src/utils/constants';
 
 import type { BooksFormValues } from '../constants';
@@ -35,6 +39,9 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
   const booksForm = useForm<BooksFormValues>({
     resolver: zodResolver(booksFormSchema),
     defaultValues: {
+      isbn: initialValues?.isbn ?? '',
+      publisher: initialValues?.publisher ?? '',
+      publishedYear: initialValues?.publishedYear ?? '',
       annotation: initialValues?.annotation ?? '',
       startedAt: initialValues?.startedAt?.slice(0, 10) ?? '',
       finishedAt: initialValues?.finishedAt?.slice(0, 10) ?? '',
@@ -59,7 +66,60 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
       ? debouncedCover
       : '/book-cover.svg';
   const isEditing = action === 'edit';
-  const showReadingFields = isEditing || readingStatus !== 'Не прочитано';
+  const [headerActions, setHeaderActions] = useState<HTMLElement | null>(null);
+  useMount(() => {
+    if (action === 'add') setHeaderActions(document.getElementById('header-actions'));
+  });
+
+  const [scanning, setScanning] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [pendingBook, setPendingBook] = useState<BookLookupDto>();
+  const applyBook = (book: BookLookupDto) => {
+    const current = booksForm.getValues();
+    setPendingBook(undefined);
+    booksForm.reset(
+      {
+        ...current,
+        isbn: book.isbn,
+        title: book.title,
+        author: book.author ?? '',
+        publisher: book.publisher ?? '',
+        publishedYear: book.publishedYear ?? '',
+        genre: book.genre ?? '',
+        cover: book.cover ?? '',
+        annotation: book.annotation ?? '',
+        totalPages: book.totalPages || Number.NaN
+      },
+      { keepDefaultValues: true }
+    );
+    toast.success('Книга найдена. Проверьте данные перед добавлением.');
+  };
+  const lookup = async (isbn: string) => {
+    setScanning(false);
+    const current = booksForm.getValues();
+    const hasDetails = Boolean(
+      current.title ||
+      current.author ||
+      current.genre ||
+      current.totalPages ||
+      current.publisher ||
+      current.publishedYear ||
+      current.cover ||
+      current.annotation
+    );
+    setSearching(true);
+    try {
+      const response = await getApiBooksIsbnByIsbn({ path: { isbn } });
+      if (!response.data.success) throw new Error('Lookup failed');
+      const book = response.data.data;
+      if (hasDetails) setPendingBook(book);
+      else applyBook(book);
+    } catch {
+      toast.error('Не удалось найти книгу. Попробуйте отсканировать штрихкод ещё раз.');
+    } finally {
+      setSearching(false);
+    }
+  };
   const showCurrentPage = isEditing || readingStatus === 'Читаю';
 
   const onCoverError = () => setFailedCover(previewSrc);
@@ -73,7 +133,6 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
     if (action === 'edit') return;
 
     if (value !== 'Читаю') booksForm.resetField('currentPage');
-    if (value === 'Не прочитано') booksForm.resetField('totalPages');
   };
 
   const onSubmit = booksForm.handleSubmit(async (data) => {
@@ -116,11 +175,23 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
   return {
     state: {
       previewSrc,
-      showReadingFields,
+      pendingBook,
+      headerActions,
+      scanning,
+      searching,
       showCurrentPage,
-      loading: postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending
+      loading: searching || postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending
     },
     form: booksForm,
-    functions: { onCoverError, onReadingStatusChange, onSubmit }
+    functions: {
+      replaceBook: () => pendingBook && applyBook(pendingBook),
+      cancelReplace: () => setPendingBook(undefined),
+      openScanner: () => setScanning(true),
+      closeScanner: () => setScanning(false),
+      lookup,
+      onCoverError,
+      onReadingStatusChange,
+      onSubmit
+    }
   };
 };

@@ -6,7 +6,7 @@ import { queryOptions, useMutation, useQuery, useSuspenseQuery } from "@tanstack
 
 import type { AuthControllerDeleteAccountError, AuthControllerLoginError, AuthControllerMeError, AuthControllerRefreshError, AuthControllerRegisterError, BooksControllerCreateError, BooksControllerFindAllError, BooksControllerFindOneError, BooksControllerImportBooksError, BooksControllerRemoveError, BooksControllerUpdateError } from "./types.gen";
 
-import { deleteApiAuthMe, deleteApiBookById, getApiAuthMe, getApiBookById, getApiBooks, patchApiAuthMe, patchApiBookById, postApiAuthLogin, postApiAuthLogout, postApiAuthRefresh, postApiAuthRegister, postApiBooks, postApiBooksImport } from "./requests.gen";
+import { deleteApiAuthMe, deleteApiBookById, getApiAuthMe, getApiBookById, getApiBooks, getApiBooksIsbnByIsbn, patchApiAuthMe, patchApiBookById, postApiAuthLogin, postApiAuthLogout, postApiAuthRefresh, postApiAuthRegister, postApiBooks, postApiBooksImport } from "./requests.gen";
 
 type PostApiAuthRegisterHookData = Awaited<ReturnType<typeof postApiAuthRegister>>;
 
@@ -294,6 +294,47 @@ export const patchApiAuthMeSuspenseQueryOptions = <TData = PatchApiAuthMeHookDat
 });
 
 export const usePatchApiAuthMeSuspenseQuery = <TData = PatchApiAuthMeHookData, TError = DefaultError>(...args: Parameters<typeof patchApiAuthMeSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(patchApiAuthMeSuspenseQueryOptions<TData, TError>(...args));
+
+type GetApiBooksIsbnByIsbnHookData = Awaited<ReturnType<typeof getApiBooksIsbnByIsbn>>;
+
+export const getApiBooksIsbnByIsbnQueryKey = "getApiBooksIsbnByIsbnQueryKey";
+
+export const getApiBooksIsbnByIsbnQueryOptions = <TData = GetApiBooksIsbnByIsbnHookData, TError = DefaultError>(settings: {
+    params?: Omit<UseQueryOptions<GetApiBooksIsbnByIsbnHookData, TError, TData>, "queryKey">;
+    request: NonNullable<Parameters<typeof getApiBooksIsbnByIsbn>[0]>;
+}) => queryOptions({
+    queryKey: [getApiBooksIsbnByIsbnQueryKey, ...(settings.request.path ? [settings.request.path] : []), ...(settings.request.query ? [settings.request.query] : []), ...(settings.request.body ? [settings.request.body] : [])],
+    queryFn: async () => getApiBooksIsbnByIsbn({ ...settings.request }),
+    ...settings.params
+});
+
+export const useGetApiBooksIsbnByIsbnQuery = <TData = GetApiBooksIsbnByIsbnHookData, TError = DefaultError>(...args: Parameters<typeof getApiBooksIsbnByIsbnQueryOptions<TData, TError>>) => useQuery(getApiBooksIsbnByIsbnQueryOptions<TData, TError>(...args));
+
+export const getApiBooksIsbnByIsbnMutationKey = "getApiBooksIsbnByIsbnMutationKey";
+
+type GetApiBooksIsbnByIsbnMutationVariables = Parameters<typeof getApiBooksIsbnByIsbn>[0];
+
+export const useGetApiBooksIsbnByIsbnMutation = <TError = DefaultError, TContext = unknown>(settings?: {
+    params?: UseMutationOptions<GetApiBooksIsbnByIsbnHookData, TError, GetApiBooksIsbnByIsbnMutationVariables, TContext>;
+    request?: NonNullable<GetApiBooksIsbnByIsbnMutationVariables>;
+}) => useMutation({
+    mutationKey: [getApiBooksIsbnByIsbnMutationKey],
+    mutationFn: async (params) => getApiBooksIsbnByIsbn({ ...settings?.request, ...params }),
+    ...settings?.params
+});
+
+export const getApiBooksIsbnByIsbnSuspenseQueryKey = "getApiBooksIsbnByIsbnSuspenseQueryKey";
+
+export const getApiBooksIsbnByIsbnSuspenseQueryOptions = <TData = GetApiBooksIsbnByIsbnHookData, TError = DefaultError>(settings: {
+    params?: Omit<UseSuspenseQueryOptions<GetApiBooksIsbnByIsbnHookData, TError, TData>, "queryKey">;
+    request: NonNullable<Parameters<typeof getApiBooksIsbnByIsbn>[0]>;
+}) => queryOptions({
+    queryKey: [getApiBooksIsbnByIsbnSuspenseQueryKey, ...(settings.request.path ? [settings.request.path] : []), ...(settings.request.query ? [settings.request.query] : []), ...(settings.request.body ? [settings.request.body] : [])],
+    queryFn: async () => getApiBooksIsbnByIsbn({ ...settings.request }),
+    ...settings.params
+});
+
+export const useGetApiBooksIsbnByIsbnSuspenseQuery = <TData = GetApiBooksIsbnByIsbnHookData, TError = DefaultError>(...args: Parameters<typeof getApiBooksIsbnByIsbnSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(getApiBooksIsbnByIsbnSuspenseQueryOptions<TData, TError>(...args));
 
 type GetApiBooksHookData = Awaited<ReturnType<typeof getApiBooks>>;
 

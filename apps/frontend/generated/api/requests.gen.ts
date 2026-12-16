@@ -2,7 +2,7 @@
 
 import type { ApicraftFetchesResponse, FetchesRequestParams } from "@siberiacancode/apicraft";
 
-import type { AuthControllerDeleteAccountData, AuthControllerDeleteAccountError, AuthControllerDeleteAccountResponse, AuthControllerLoginData, AuthControllerLoginError, AuthControllerLoginResponse, AuthControllerLogoutData, AuthControllerLogoutResponse, AuthControllerMeData, AuthControllerMeError, AuthControllerMeResponse, AuthControllerRefreshData, AuthControllerRefreshError, AuthControllerRefreshResponse, AuthControllerRegisterData, AuthControllerRegisterError, AuthControllerRegisterResponse, AuthControllerUpdateProfileData, AuthControllerUpdateProfileResponse, BooksControllerCreateData, BooksControllerCreateError, BooksControllerCreateResponse, BooksControllerFindAllData, BooksControllerFindAllError, BooksControllerFindAllResponse, BooksControllerFindOneData, BooksControllerFindOneError, BooksControllerFindOneResponse, BooksControllerImportBooksData, BooksControllerImportBooksError, BooksControllerImportBooksResponse, BooksControllerRemoveData, BooksControllerRemoveError, BooksControllerRemoveResponse, BooksControllerUpdateData, BooksControllerUpdateError, BooksControllerUpdateResponse } from "./types.gen";
+import type { AuthControllerDeleteAccountData, AuthControllerDeleteAccountError, AuthControllerDeleteAccountResponse, AuthControllerLoginData, AuthControllerLoginError, AuthControllerLoginResponse, AuthControllerLogoutData, AuthControllerLogoutResponse, AuthControllerMeData, AuthControllerMeError, AuthControllerMeResponse, AuthControllerRefreshData, AuthControllerRefreshError, AuthControllerRefreshResponse, AuthControllerRegisterData, AuthControllerRegisterError, AuthControllerRegisterResponse, AuthControllerUpdateProfileData, AuthControllerUpdateProfileResponse, BooksControllerCreateData, BooksControllerCreateError, BooksControllerCreateResponse, BooksControllerFindAllData, BooksControllerFindAllError, BooksControllerFindAllResponse, BooksControllerFindOneData, BooksControllerFindOneError, BooksControllerFindOneResponse, BooksControllerImportBooksData, BooksControllerImportBooksError, BooksControllerImportBooksResponse, BooksControllerLookupData, BooksControllerLookupResponse, BooksControllerRemoveData, BooksControllerRemoveError, BooksControllerRemoveResponse, BooksControllerUpdateData, BooksControllerUpdateError, BooksControllerUpdateResponse } from "./types.gen";
 
 import { instance } from "../../src/utils/api/instance";
 
@@ -19,6 +19,8 @@ export type DeleteApiAuthMeRequestParams = FetchesRequestParams<AuthControllerDe
 export type GetApiAuthMeRequestParams = FetchesRequestParams<AuthControllerMeData> | void;
 
 export type PatchApiAuthMeRequestParams = FetchesRequestParams<AuthControllerUpdateProfileData>;
+
+export type GetApiBooksIsbnByIsbnRequestParams = FetchesRequestParams<BooksControllerLookupData>;
 
 export type GetApiBooksRequestParams = FetchesRequestParams<BooksControllerFindAllData> | void;
 
@@ -61,6 +63,10 @@ export const getApiAuthMe = ({ config }: GetApiAuthMeRequestParams = {}): Promis
 
 export const patchApiAuthMe = ({ config, body }: PatchApiAuthMeRequestParams): Promise<ApicraftFetchesResponse<AuthControllerUpdateProfileResponse>> => instance.call("PATCH", "/api/auth/me", {
     body,
+    ...config
+});
+
+export const getApiBooksIsbnByIsbn = ({ config, path }: GetApiBooksIsbnByIsbnRequestParams): Promise<ApicraftFetchesResponse<BooksControllerLookupResponse>> => instance.call("GET", `/api/books/isbn/${path.isbn}`, {
     ...config
 });
 

@@ -39,6 +39,11 @@ export const useChangeProgressButton = ({
     defaultValues: { currentPage: currentPage ?? 0 }
   });
 
+  const openDialog = () => {
+    changeProgressForm.reset({ currentPage: currentPage ?? 0 });
+    changeProgressModal.open();
+  };
+
   const onSubmit = changeProgressForm.handleSubmit(async ({ currentPage }) => {
     const patchApiBookByIdMutationResponse = await patchApiBookByIdMutation
       .mutateAsync({
@@ -63,6 +68,6 @@ export const useChangeProgressButton = ({
     features: { changeProgressModal },
     state: { loading: patchApiBookByIdMutation.isPending },
     form: changeProgressForm,
-    functions: { onSubmit }
+    functions: { openDialog, onSubmit }
   };
 };

@@ -2,8 +2,15 @@ import z from 'zod';
 
 import { READING_STATUSES } from '../../../(constants)';
 
+export const isBookIsbn = (isbn: string) =>
+  /^97(?:8\d|9[1-9])\d{9}$/.test(isbn) &&
+  [...isbn].reduce((sum, digit, index) => sum + Number(digit) * (index % 2 ? 3 : 1), 0) % 10 === 0;
+
 export const booksFormSchema = z
   .object({
+    isbn: z.string(),
+    publisher: z.string(),
+    publishedYear: z.string(),
     title: z.string().trim().min(1, 'Обязательное поле'),
     author: z.string().trim().min(1, 'Обязательное поле'),
     genre: z.string().trim(),

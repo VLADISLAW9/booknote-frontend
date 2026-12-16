@@ -22,7 +22,9 @@ import {
   ApiWrappedErrorResponse,
   ApiWrappedSuccessResponse
 } from '../common/swagger/api-response.decorators';
+import { BookLookupService } from './book-lookup.service';
 import { BooksService } from './books.service';
+import { BookLookupDto } from './dto/book-lookup.dto';
 import { BookResponseDto } from './dto/book-response.dto';
 import { CreateBookDto } from './dto/create-book.dto';
 import { GetBooksQueryDto } from './dto/get-books-query.dto';
@@ -34,7 +36,17 @@ import { UpdateBookDto } from './dto/update-book.dto';
 @UseGuards(JwtAuthGuard)
 @Controller('books')
 export class BooksController {
-  constructor(private readonly booksService: BooksService) {}
+  constructor(
+    private readonly booksService: BooksService,
+    private readonly lookupService: BookLookupService
+  ) {}
+
+  @ApiOperation({ summary: 'Look up an edition by ISBN-13' })
+  @ApiWrappedSuccessResponse({ status: 200, description: 'Edition found.', type: BookLookupDto })
+  @Get('isbn/:isbn')
+  lookup(@Param('isbn') isbn: string) {
+    return this.lookupService.lookup(isbn);
+  }
 
   @ApiOperation({ summary: 'Get current user books' })
   @ApiWrappedSuccessResponse({

@@ -6,6 +6,15 @@ export class ImportBookDto {
   @ApiProperty({ minLength: 1 })
   title!: string;
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  isbn?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  publisher?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  publishedYear?: string | null;
+
   @ApiProperty({ minLength: 1 })
   author!: string;
 

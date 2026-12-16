@@ -10,6 +10,7 @@ import type { UpdateBookDto } from './dto/update-book.dto';
 
 import { Book } from './book.entity';
 import { READING_STATUS_VALUES, ReadingStatus } from './enums/reading-status.enum';
+import { validateIsbn } from './isbn';
 
 @Injectable()
 export class BooksService {
@@ -113,6 +114,11 @@ export class BooksService {
     return this.booksRepository.save(book);
   }
 
+  private optionalIsbn(value: unknown) {
+    const isbn = this.optionalString(value);
+    return isbn ? validateIsbn(isbn) : null;
+  }
+
   private validateCreateBookDto(dto: ImportBookDto) {
     const title = this.requiredString(dto.title, 'Title');
     const author = this.requiredString(dto.author, 'Author');
@@ -128,6 +134,9 @@ export class BooksService {
       title,
       author,
       genre,
+      isbn: this.optionalIsbn(dto.isbn),
+      publisher: this.optionalString(dto.publisher),
+      publishedYear: this.optionalString(dto.publishedYear),
       totalPages,
       currentPage,
       readingStatus: this.normalizeReadingStatus(dto.readingStatus),
@@ -139,7 +148,7 @@ export class BooksService {
   }
 
   private validateUpdateBookDto(dto: UpdateBookDto, book: Book) {
-    if (!dto || Object.keys(dto).length === 0) {
+    if (!dto || typeof dto !== 'object' || Array.isArray(dto)) {
       throw new BadRequestException('At least one book field is required');
     }
 
@@ -153,6 +162,10 @@ export class BooksService {
       updates.author = this.requiredString(dto.author, 'Author');
     }
 
+    if (dto.isbn !== undefined) updates.isbn = this.optionalIsbn(dto.isbn);
+    if (dto.publisher !== undefined) updates.publisher = this.optionalString(dto.publisher);
+    if (dto.publishedYear !== undefined)
+      updates.publishedYear = this.optionalString(dto.publishedYear);
     if (dto.genre !== undefined) {
       updates.genre = this.optionalString(dto.genre) ?? '';
     }
@@ -192,6 +205,10 @@ export class BooksService {
       updates.finishedAt = this.optionalDate(dto.finishedAt, 'Finished at');
     }
 
+    if (Object.keys(updates).length === 0) {
+      throw new BadRequestException('At least one book field is required');
+    }
+
     return updates;
   }
 
@@ -228,7 +245,7 @@ export class BooksService {
   }
 
   private normalizeReadingStatus(value: unknown): ReadingStatus {
-    if (value === undefined || value === null || value === '') {
+    if (value === undefined || value === null) {
       return ReadingStatus.NotRead;
     }
 
@@ -236,7 +253,7 @@ export class BooksService {
       throw new BadRequestException('Reading status must be a string');
     }
 
-    const status = value.trim();
+    const status = value.trim() || ReadingStatus.NotRead;
 
     if (!READING_STATUS_VALUES.includes(status as ReadingStatus)) {
       throw new BadRequestException(
