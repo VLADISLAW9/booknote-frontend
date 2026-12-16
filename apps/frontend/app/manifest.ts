@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: ROUTES.BOOKS,
     scope: '/',
     display: 'standalone',
-    background_color: '#eef4ed',
-    theme_color: '#15765e',
+    background_color: '#eaf3ed',
+    theme_color: '#eaf3ed',
     icons: [
       { src: '/booknote-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/booknote-512.png', sizes: '512x512', type: 'image/png' },

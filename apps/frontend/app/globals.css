@@ -2,12 +2,18 @@
 @import 'tw-animate-css';
 
 @theme {
+  --color-page-top: #eaf3ed;
   --color-brand: #15765e;
   --color-ink: #183b35;
   --color-muted: #526b65;
   --color-danger: #a72335;
   --font-sans: Arial, Helvetica, sans-serif;
   --background-image-backdrop:
+    linear-gradient(
+      to bottom,
+      var(--color-page-top) env(safe-area-inset-top, 0px),
+      transparent calc(env(safe-area-inset-top, 0px) + 6rem)
+    ),
     radial-gradient(ellipse at 12% 18%, #bddfcd 0, transparent 48%),
     radial-gradient(ellipse at 85% 55%, #cbd9ee 0, transparent 48%),
     radial-gradient(ellipse at 50% 95%, #f0dfc7 0, transparent 45%),
@@ -63,12 +69,14 @@
 }
 
 @layer base {
+  html,
   body {
-    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    @apply bg-page-top;
   }
 
   body {
-    @apply bg-[#eaf3ed] font-sans text-ink;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    @apply font-sans text-ink;
   }
   h1 {
     @apply text-[clamp(1.7rem,4vw,2.2rem)] leading-[1.2] font-bold tracking-[-0.04em];

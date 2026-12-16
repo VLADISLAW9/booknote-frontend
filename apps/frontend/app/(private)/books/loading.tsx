@@ -6,7 +6,7 @@ const BooksLoading = () => (
   <>
     <h1>Ваша библиотека</h1>
     <BookCountSkeleton />
-    <div aria-hidden='true' className='mt-6.5 grid gap-4.5'>
+    <div aria-hidden='true' className='mt-6.5 grid gap-3'>
       <Skeleton className='h-13 rounded-full' />
       <div className='grid grid-cols-2 gap-2 min-[481px]:grid-cols-4'>
         {[1, 2, 3, 4].map((item) => (
