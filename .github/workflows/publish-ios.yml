@@ -1,0 +1,109 @@
+name: Build Booknote for iOS
+
+on:
+  push:
+    tags:
+      - 'booknote-v*'
+      - 'booknote-ios-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Test build version (no publication)
+        default: '0.0.1'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Build unsigned device IPA
+        env:
+          BOOKNOTE_ORIGIN: ${{ vars.BOOKNOTE_ORIGIN }}
+          TEST_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          : "${BOOKNOTE_ORIGIN:?Configure BOOKNOTE_ORIGIN in repository variables}"
+          version=${TEST_VERSION:-${GITHUB_REF_NAME##*-v}}
+          yarn mobile:ipa "$version" "$GITHUB_RUN_NUMBER"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Booknote-iOS
+          path: apps/frontend/ios/App/output/Booknote.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: booknote-altstore
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: Booknote-iOS
+          path: ${{ runner.temp }}/release
+
+      - name: Publish the IPA and update the AltStore Classic source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          ipa="$RUNNER_TEMP/release/Booknote.ipa"
+          catalog="$RUNNER_TEMP/altstore"
+          url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/altstore/altstore.json"
+
+          branch=$(git ls-remote origin refs/heads/altstore)
+          if [[ -n "$branch" ]]; then
+            git fetch --depth=1 origin refs/heads/altstore
+            git worktree add --detach "$catalog" FETCH_HEAD
+          else
+            git worktree add --orphan -b altstore "$catalog"
+          fi
+
+          # Never replace an IPA that devices may already have downloaded.
+          action=create
+          if asset=$(gh release view "$tag" --json assets --jq '.assets[] | select(.name == "Booknote.ipa") | .name'); then
+            action=upload
+            if [[ -n "$asset" ]]; then
+              gh release download "$tag" --pattern Booknote.ipa --dir "$RUNNER_TEMP/release" --clobber
+              action=reuse
+            fi
+          fi
+
+          node apps/frontend/mobile/altstore.mjs "$ipa" "$catalog/altstore.json"
+          if [[ $action == create ]]; then
+            gh release create "$tag" "$ipa" --verify-tag --latest=false \
+              --title "Booknote ${tag##*-v} для iOS" --notes "Источник AltStore Classic — $url"
+          elif [[ $action == upload ]]; then
+            gh release upload "$tag" "$ipa"
+          fi
+
+          cd "$catalog"
+          git add altstore.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Publish $tag to AltStore"
+            git push origin HEAD:refs/heads/altstore
+          fi
+          echo "AltStore Classic — $url" >> "$GITHUB_STEP_SUMMARY"

@@ -59,6 +59,91 @@ in `oxfmt.config.mts`. Generated API files and build output are excluded.
 and stages the fixes.
 The shared commit-message hook prefixes messages with the branch name and emoji.
 
+## Library sync and mobile apps
+
+The PWA and both Capacitor 8 apps use the same React screens and NestJS API.
+Sign in online once per device to load your library. Book additions, edits,
+progress and deletions are saved to IndexedDB under the current account before
+upload. Pending changes survive a restart and retry on reconnect or resume.
+Active clients listen for changes to their account and refresh on focus.
+A closed or suspended app finishes syncing when it runs again. **Профиль →
+Библиотека → Синхронизация** displays the status and pending count.
+
+Different fields merge automatically. Concurrent progress updates keep the
+furthest page. A normal rewind still works. For competing changes to the same
+metadata field the accepted server value wins. A deletion takes precedence
+over an old edit. Export a JSON copy before clearing app data or signing out
+with unsent changes.
+
+The phone bundle is a static export of `apps/frontend/mobile`. It includes the
+UI and does not need a running Next.js server to open. The iOS app targets
+iOS 16.4+ to match [Next.js](https://nextjs.org/docs/architecture/supported-browsers)
+and [Tailwind CSS](https://tailwindcss.com/docs/compatibility).
+Set `BOOKNOTE_ORIGIN` to the public HTTPS origin without `/api` in the shell or in the ignored
+`apps/frontend/mobile/.env.production.local`. For the configured GitHub project:
+
+```sh
+export BOOKNOTE_ORIGIN="$(gh variable get BOOKNOTE_ORIGIN)"
+yarn mobile:sync
+```
+
+Deploy the matching API before distributing a build. Uploads use
+`POST /api/books/sync`. A foreground client watches `GET /api/books/changes`
+for a revision change. The server holds the request for up to 20 seconds.
+The deployment uses a single NestJS process for in-memory change notifications.
+Native Google sign-in uses the same server credentials
+and redirect URI as the web app, then exchanges a one-time ticket at
+`POST /api/auth/google/mobile`. The callback and exchange must reach the same
+API process within 60 seconds. Keep the bundle ID and URL scheme
+`io.github.vladislaw9.booknote` in sync with the mobile callback.
+
+| Command                   | Action                                                        |
+| ------------------------- | ------------------------------------------------------------- |
+| `yarn mobile:build`       | Export web assets to `apps/frontend/mobile/out`               |
+| `yarn mobile:sync`        | Rebuild assets and sync Android and iOS plugins               |
+| `yarn mobile:android`     | Sync and open Android Studio                                  |
+| `yarn mobile:ios`         | Sync and open Xcode on macOS, where you select a signing team |
+| `yarn mobile:ipa 1.3.0 1` | Build an unsigned IPA on a Mac with Xcode 26+                 |
+| `yarn mobile:apk`         | Sync and build a debug APK with JDK 21 and Android SDK 36     |
+| `yarn mobile:preview`     | Build a non-debuggable test APK with the local debug key      |
+
+APKs are under `apps/frontend/android/app/build/outputs/apk/`. Store releases
+require separate signing. For an Android emulator or a USB-connected test
+device, start NestJS locally and run:
+
+```sh
+adb reverse tcp:8000 tcp:8000
+BOOKNOTE_ORIGIN=http://localhost:8000 yarn mobile:apk
+adb install -r apps/frontend/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### AltStore Classic for iPhone
+
+The [iOS workflow](.github/workflows/publish-ios.yml) packages the same mobile
+export as Android. GitHub hosts the Mac that runs Xcode. No signing certificates
+or Apple account credentials are needed in CI. The repository variable
+`BOOKNOTE_ORIGIN` must point to the public HTTPS origin of the API.
+
+- Use **Actions → Build Booknote for iOS → Run workflow** to get a test IPA
+  without publishing it. The artifact expires after seven days.
+- A normal `booknote-vX.Y.Z` release also publishes the iOS app.
+- To distribute the iOS app alone, push an annotated `booknote-ios-vX.Y.Z` tag
+  on the desired commit. This skips the Docker and Jenkins deployments.
+
+The workflow uploads `Booknote.ipa` to the tagged GitHub Release, then updates
+the [AltStore source](https://raw.githubusercontent.com/VLADISLAW9/booknote-frontend/altstore/altstore.json)
+on the dedicated `altstore` branch. Re-running a tag reuses the published IPA.
+Use a new version for a different binary. The local equivalent writes to
+`apps/frontend/ios/App/output/Booknote.ipa`.
+
+Follow the [AltStore Classic macOS guide](https://faq.altstore.io/altstore-classic/how-to-install-altstore-macos)
+to install AltServer on the Mac and AltStore on the iPhone. Add the source URL
+in AltStore under **Browse → Sources → +** and install Booknote. Keep AltServer
+running and enable Wi-Fi sync in Finder. With a free Apple account the signature
+expires after seven days. [Background Refresh](https://faq.altstore.io/altstore-classic/your-altstore)
+can renew it while the iPhone can reach AltServer. Use **My Apps** in AltStore
+to install new versions.
+
 ## Backend configuration
 
 The API listens on port 8000 and accepts browser requests from
