@@ -8,7 +8,7 @@
       "developerName": "VLADISLAW9",
       "subtitle": "Книги и прогресс чтения",
       "localizedDescription": "Сканируйте ISBN, ведите библиотеку и отмечайте прочитанные страницы. Изменения сохраняются на устройстве и синхронизируются при подключении к сети.",
-      "iconURL": "https://raw.githubusercontent.com/VLADISLAW9/booknote-frontend/booknote-v1.3.1/apps/frontend/public/booknote-512.png",
+      "iconURL": "https://raw.githubusercontent.com/VLADISLAW9/booknote-frontend/booknote-v1.4.0/apps/frontend/public/booknote-512.png",
       "tintColor": "#38755F",
       "appPermissions": {
         "entitlements": [],
@@ -17,6 +17,15 @@
         }
       },
       "versions": [
+        {
+          "version": "1.4.0",
+          "buildVersion": "5",
+          "date": "2026-12-26T19:17:18Z",
+          "downloadURL": "https://github.com/VLADISLAW9/booknote-frontend/releases/download/booknote-v1.4.0/Booknote.ipa",
+          "size": 1121119,
+          "sha256": "ebd6d9998461e4fee40333b42abc9cef3ed299a9b8c4f1c2a7fe9dbac181e401",
+          "minOSVersion": "16.4"
+        },
         {
           "version": "1.3.1",
           "buildVersion": "4",
