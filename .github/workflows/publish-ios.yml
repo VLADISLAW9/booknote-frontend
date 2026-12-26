@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ vars.BOOKNOTE_IOS_RUNNER || 'macos-26-intel' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -50,7 +50,7 @@ jobs:
   publish:
     if: github.event_name == 'push'
     needs: build
-    runs-on: macos-26
+    runs-on: ${{ vars.BOOKNOTE_IOS_RUNNER || 'macos-26-intel' }}
     timeout-minutes: 10
     permissions:
       contents: write

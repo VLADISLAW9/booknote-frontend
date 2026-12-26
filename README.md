@@ -122,7 +122,9 @@ adb install -r apps/frontend/android/app/build/outputs/apk/debug/app-debug.apk
 The [iOS workflow](.github/workflows/publish-ios.yml) packages the same mobile
 export as Android. GitHub hosts the Mac that runs Xcode. No signing certificates
 or Apple account credentials are needed in CI. The repository variable
-`BOOKNOTE_ORIGIN` must point to the public HTTPS origin of the API.
+`BOOKNOTE_ORIGIN` must point to the public HTTPS origin of the API. If the
+default `macos-26-intel` runner is busy, set `BOOKNOTE_IOS_RUNNER` to
+`macos-26` to use an Apple Silicon Mac for new runs.
 
 - Use **Actions → Build Booknote for iOS → Run workflow** to get a test IPA
   without publishing it. The artifact expires after seven days.
@@ -138,7 +140,7 @@ Use a new version for a different binary. The local equivalent writes to
 
 Follow the [AltStore Classic macOS guide](https://faq.altstore.io/altstore-classic/how-to-install-altstore-macos)
 to install AltServer on the Mac and AltStore on the iPhone. Add the source URL
-in AltStore under **Browse → Sources → +** and install Booknote. Keep AltServer
+in AltStore under **Sources → +** and install Booknote. Keep AltServer
 running and enable Wi-Fi sync in Finder. With a free Apple account the signature
 expires after seven days. [Background Refresh](https://faq.altstore.io/altstore-classic/your-altstore)
 can renew it while the iPhone can reach AltServer. Use **My Apps** in AltStore
