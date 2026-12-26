@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 
 const [, , ipa, source] = process.argv;
@@ -32,13 +33,20 @@ if (previous && previous.apps[0].bundleIdentifier !== bundleIdentifier) {
 
 const downloadURL = `https://github.com/${repo}/releases/download/${tag}/Booknote.ipa`;
 const versions = previous?.apps[0].versions ?? [];
-if (!versions.some((entry) => entry.downloadURL === downloadURL)) {
+const archive = readFileSync(ipa);
+const sha256 = createHash('sha256').update(archive).digest('hex');
+const existing = versions.find((entry) => entry.downloadURL === downloadURL);
+if (existing && existing.sha256 !== sha256) {
+  throw new Error('A published IPA changed. Use a new release tag.');
+}
+if (!existing) {
   const release = {
     version,
     buildVersion: info.CFBundleVersion,
-    date: new Date().toISOString(),
+    date: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
     downloadURL,
-    size: statSync(ipa).size,
+    size: archive.byteLength,
+    sha256,
     minOSVersion: info.MinimumOSVersion
   };
   versions.push(release);
@@ -60,6 +68,9 @@ if (!versions.some((entry) => entry.downloadURL === downloadURL)) {
     versions
   };
   // An older tag may finish later. Keep the metadata of the newest release.
-  const catalog = versions[0] === release ? { name: 'Booknote', apps: [app], news: [] } : previous;
+  const catalog =
+    versions[0] === release
+      ? { name: 'Booknote', identifier: `${bundleIdentifier}.source`, apps: [app], news: [] }
+      : previous;
   writeFileSync(source, `${JSON.stringify(catalog, null, 2)}\n`);
 }
