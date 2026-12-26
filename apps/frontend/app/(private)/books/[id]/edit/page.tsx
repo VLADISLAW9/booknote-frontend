@@ -1,26 +1,16 @@
-import { notFound } from 'next/navigation';
+'use client';
 
-import { getApiBookById } from '@/generated/api';
+import { useLibraryBook, useOffline } from '@/app/(private)/(hooks)';
 
 import { BookForm } from '../../(components)';
+import BookEditLoading from './loading';
 
-interface BookEditPageParams {
-  id: string;
-}
+const BookEditPage = () => {
+  const book = useLibraryBook();
+  const { restored } = useOffline();
+  if (!book || !restored) return <BookEditLoading />;
 
-interface BookEditPageProps {
-  params: Promise<BookEditPageParams>;
-}
-
-const BookEditPage = async (props: BookEditPageProps) => {
-  const params = await props.params;
-  const getApiBookByIdResponse = await getApiBookById({ path: { id: params.id } });
-
-  const book = getApiBookByIdResponse.data.success ? getApiBookByIdResponse.data.data : null;
-
-  if (!book) return notFound();
-
-  return <BookForm action='edit' initialValues={book} />;
+  return <BookForm key={book.id} action='edit' initialValues={book} />;
 };
 
 export default BookEditPage;

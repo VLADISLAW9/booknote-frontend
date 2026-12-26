@@ -1,11 +1,11 @@
 'use client';
 
 import { RotateCwIcon } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
 
 import type { BookResponseDto } from '@/generated/api';
 
+import { LibraryLink } from '@/app/(private)/(components)/LibraryLink/LibraryLink';
+import { BookCover } from '@/app/(private)/books/(components)/BookCover/BookCover';
 import { Button } from '@/src/components/ui/button';
 import { ROUTES } from '@/src/utils/constants';
 
@@ -38,13 +38,12 @@ export const BookDeck = ({ books }: BookDeckProps) => {
               style={{ transform: `rotate(${angle}deg)` }}
             >
               {angle === 0 && book ? (
-                <Image
-                  unoptimized
+                <BookCover
                   alt=''
                   className='size-full rounded-2xl object-cover motion-safe:animate-in motion-safe:fade-in'
+                  cover={book.cover}
                   draggable={false}
                   height={184}
-                  src={book.cover || '/book-cover.svg'}
                   width={128}
                 />
               ) : (
@@ -60,7 +59,7 @@ export const BookDeck = ({ books }: BookDeckProps) => {
             <h2>{book.title}</h2>
             <p className='text-muted'>{book.author}</p>
             <Button asChild className='mt-2' variant='default'>
-              <Link href={ROUTES.BOOK(book.id)}>Открыть книгу</Link>
+              <LibraryLink href={ROUTES.BOOK(book.id)}>Открыть книгу</LibraryLink>
             </Button>
           </div>
         )}

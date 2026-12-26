@@ -3,8 +3,9 @@ import { ResponseError } from '@siberiacancode/fetches';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 
+import { activateLibrary } from '@/app/(private)/(helpers)/offlineLibrary';
 import { usePostApiAuthRegisterMutation } from '@/generated/api';
-import { ROUTES } from '@/src/utils/constants';
+import { MOBILE_BUILD, MOBILE_SIGNED_IN, ROUTES } from '@/src/utils/constants';
 
 import type { SignupFormValues } from '../../../(constants)';
 
@@ -12,7 +13,9 @@ import { signupFormSchema } from '../../../(constants)';
 
 export const useSignupForm = () => {
   const router = useRouter();
-  const postAuthRegisterMutation = usePostApiAuthRegisterMutation();
+  const postAuthRegisterMutation = usePostApiAuthRegisterMutation({
+    params: { networkMode: 'always' }
+  });
 
   const signupForm = useForm<SignupFormValues>({
     defaultValues: { email: '', password: '', name: '', confirmPassword: '' },
@@ -20,9 +23,14 @@ export const useSignupForm = () => {
   });
 
   const onSubmit = signupForm.handleSubmit(async ({ email, name, password }) => {
+    if (!navigator.onLine) {
+      signupForm.setError('root', { message: 'Для регистрации нужен интернет.' });
+      return;
+    }
     try {
       const response = await postAuthRegisterMutation.mutateAsync({
-        body: { email, name, password }
+        body: { email, name, password },
+        config: { signal: AbortSignal.timeout(15_000) }
       });
       if (!response.data.success) {
         signupForm.setError('root', {
@@ -30,6 +38,7 @@ export const useSignupForm = () => {
         });
         return;
       }
+      await activateLibrary(response.data.data.user.id).catch(() => undefined);
     } catch (error) {
       if (error instanceof ResponseError) {
         if (error.response.status === 409) {
@@ -54,7 +63,8 @@ export const useSignupForm = () => {
       return;
     }
 
-    router.push(ROUTES.BOOKS);
+    if (MOBILE_BUILD) window.location.replace(MOBILE_SIGNED_IN);
+    else router.push(ROUTES.BOOKS);
   });
 
   return {

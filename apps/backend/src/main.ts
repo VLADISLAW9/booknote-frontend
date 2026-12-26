@@ -10,6 +10,8 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
   app.use('/api/books/import', json({ limit: '5mb' }));
+  // A sync request can include both versions of a book from a 5 MB backup.
+  app.use('/api/books/sync', json({ limit: '10mb' }));
   app.use(json());
 
   app.enableCors({

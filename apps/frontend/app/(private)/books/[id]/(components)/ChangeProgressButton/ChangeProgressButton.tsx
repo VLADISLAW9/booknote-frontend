@@ -4,20 +4,23 @@ import { FormInput } from '@/src/components/Field/FormInput';
 import { Button } from '@/src/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/src/components/ui/dialog';
 
+import type { UseChangeProgressButtonParams } from './hooks';
+
 import { useChangeProgressButton } from './hooks';
 
-export interface ChangeProgressButtonProps {
-  currentPage?: number;
-  totalPages: number;
-}
-
-export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgressButtonProps) => {
-  const { features, functions, form, state } = useChangeProgressButton({ currentPage, totalPages });
+export const ChangeProgressButton = ({ book }: UseChangeProgressButtonParams) => {
+  const { totalPages } = book;
+  const { features, functions, form, state } = useChangeProgressButton({ book });
 
   return (
     <>
-      <Button className='text-base' onClick={functions.openDialog}>
-        Обновить
+      <Button
+        aria-busy={state.loading}
+        className='text-base'
+        disabled={state.loading}
+        onClick={functions.openDialog}
+      >
+        {state.loading ? 'Сохраняем…' : 'Обновить'}
       </Button>
       <Dialog
         open={features.changeProgressModal.opened}
@@ -42,11 +45,6 @@ export const ChangeProgressButton = ({ totalPages, currentPage }: ChangeProgress
               step={1}
               type='number'
             />
-            {form.formState.errors.root?.message && (
-              <p className='text-[0.85rem] text-danger' role='alert'>
-                {form.formState.errors.root.message}
-              </p>
-            )}
             <Button
               aria-busy={state.loading}
               className='mt-2.5 w-full'

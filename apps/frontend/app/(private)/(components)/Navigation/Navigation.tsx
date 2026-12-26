@@ -1,15 +1,17 @@
 'use client';
 
-import Link from 'next/link';
-
+import { LibraryLink } from '@/app/(private)/(components)/LibraryLink/LibraryLink';
+import { useLibraryNavigation } from '@/app/(private)/(hooks)/useLibraryNavigation';
 import { Button } from '@/src/components/ui/button';
 import { Card } from '@/src/components/ui/card';
+import { ROUTES } from '@/src/utils/constants';
 
 import { NAVIGATION_ITEMS } from './constants';
 import { useNavigation } from './hooks';
 
 export const Navigation = () => {
   const { state } = useNavigation();
+  const { href } = useLibraryNavigation();
   const activeIndex = NAVIGATION_ITEMS.findIndex((item) => item.href === state.activeTab);
   return (
     <nav
@@ -31,13 +33,14 @@ export const Navigation = () => {
               size='sm'
               variant='ghost'
             >
-              <Link
+              <LibraryLink
                 aria-current={item.href === state.activeTab ? 'page' : undefined}
                 aria-label={item.label}
-                href={item.href}
+                href={item.href === ROUTES.BOOKS ? href : item.href}
+                scroll={item.href !== ROUTES.BOOKS}
               >
                 <item.Icon aria-hidden='true' className='size-6' />
-              </Link>
+              </LibraryLink>
             </Button>
           ))}
         </div>

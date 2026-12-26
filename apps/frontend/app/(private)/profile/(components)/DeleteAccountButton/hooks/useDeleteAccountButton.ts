@@ -3,6 +3,7 @@ import { ResponseError } from '@siberiacancode/fetches';
 import { useDisclosure } from '@siberiacancode/reactuse';
 import { useForm } from 'react-hook-form';
 
+import { clearLibrary } from '@/app/(private)/(helpers)/offlineLibrary';
 import { deleteApiAuthMe } from '@/generated/api';
 import { ROUTES } from '@/src/utils/constants';
 
@@ -30,7 +31,11 @@ export const useDeleteAccountButton = () => {
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       await deleteApiAuthMe({ body: values });
-      window.location.replace(ROUTES.AUTH);
+      try {
+        await clearLibrary();
+      } finally {
+        window.location.replace(ROUTES.AUTH);
+      }
     } catch (error) {
       const credentialsRejected = error instanceof ResponseError && error.response.status === 401;
       form.setError('root', {

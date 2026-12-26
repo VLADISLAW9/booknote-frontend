@@ -4,9 +4,50 @@ import type { DefaultError, UseMutationOptions, UseQueryOptions, UseSuspenseQuer
 
 import { queryOptions, useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 
-import type { AuthControllerDeleteAccountError, AuthControllerLoginError, AuthControllerMeError, AuthControllerRefreshError, AuthControllerRegisterError, BooksControllerCreateError, BooksControllerFindAllError, BooksControllerFindOneError, BooksControllerImportBooksError, BooksControllerRemoveError, BooksControllerUpdateError } from "./types.gen";
+import type { AuthControllerDeleteAccountError, AuthControllerLoginError, AuthControllerMeError, AuthControllerMobileGoogleLoginError, AuthControllerRefreshError, AuthControllerRegisterError, BooksControllerCreateError, BooksControllerFindAllError, BooksControllerFindOneError, BooksControllerImportBooksError, BooksControllerRemoveError, BooksControllerSyncError, BooksControllerUpdateError } from "./types.gen";
 
-import { deleteApiAuthMe, deleteApiBookById, getApiAuthMe, getApiBookById, getApiBooks, getApiBooksIsbnByIsbn, patchApiAuthMe, patchApiBookById, postApiAuthLogin, postApiAuthLogout, postApiAuthRefresh, postApiAuthRegister, postApiBooks, postApiBooksImport } from "./requests.gen";
+import { deleteApiAuthMe, deleteApiBookById, getApiAuthMe, getApiBookById, getApiBooks, getApiBooksChanges, getApiBooksIsbnByIsbn, patchApiAuthMe, patchApiBookById, postApiAuthGoogleMobile, postApiAuthLogin, postApiAuthLogout, postApiAuthRefresh, postApiAuthRegister, postApiBooks, postApiBooksImport, postApiBooksSync } from "./requests.gen";
+
+type PostApiAuthGoogleMobileHookData = Awaited<ReturnType<typeof postApiAuthGoogleMobile>>;
+
+export const postApiAuthGoogleMobileQueryKey = "postApiAuthGoogleMobileQueryKey";
+
+export const postApiAuthGoogleMobileQueryOptions = <TData = PostApiAuthGoogleMobileHookData, TError = AuthControllerMobileGoogleLoginError>(settings: {
+    params?: Omit<UseQueryOptions<PostApiAuthGoogleMobileHookData, TError, TData>, "queryKey">;
+    request: NonNullable<Parameters<typeof postApiAuthGoogleMobile>[0]>;
+}) => queryOptions({
+    queryKey: [postApiAuthGoogleMobileQueryKey, ...(settings.request.path ? [settings.request.path] : []), ...(settings.request.query ? [settings.request.query] : []), ...(settings.request.body ? [settings.request.body] : [])],
+    queryFn: async () => postApiAuthGoogleMobile({ ...settings.request }),
+    ...settings.params
+});
+
+export const usePostApiAuthGoogleMobileQuery = <TData = PostApiAuthGoogleMobileHookData, TError = AuthControllerMobileGoogleLoginError>(...args: Parameters<typeof postApiAuthGoogleMobileQueryOptions<TData, TError>>) => useQuery(postApiAuthGoogleMobileQueryOptions<TData, TError>(...args));
+
+export const postApiAuthGoogleMobileMutationKey = "postApiAuthGoogleMobileMutationKey";
+
+type PostApiAuthGoogleMobileMutationVariables = Parameters<typeof postApiAuthGoogleMobile>[0];
+
+export const usePostApiAuthGoogleMobileMutation = <TError = AuthControllerMobileGoogleLoginError, TContext = unknown>(settings?: {
+    params?: UseMutationOptions<PostApiAuthGoogleMobileHookData, TError, PostApiAuthGoogleMobileMutationVariables, TContext>;
+    request?: NonNullable<PostApiAuthGoogleMobileMutationVariables>;
+}) => useMutation({
+    mutationKey: [postApiAuthGoogleMobileMutationKey],
+    mutationFn: async (params) => postApiAuthGoogleMobile({ ...settings?.request, ...params }),
+    ...settings?.params
+});
+
+export const postApiAuthGoogleMobileSuspenseQueryKey = "postApiAuthGoogleMobileSuspenseQueryKey";
+
+export const postApiAuthGoogleMobileSuspenseQueryOptions = <TData = PostApiAuthGoogleMobileHookData, TError = AuthControllerMobileGoogleLoginError>(settings: {
+    params?: Omit<UseSuspenseQueryOptions<PostApiAuthGoogleMobileHookData, TError, TData>, "queryKey">;
+    request: NonNullable<Parameters<typeof postApiAuthGoogleMobile>[0]>;
+}) => queryOptions({
+    queryKey: [postApiAuthGoogleMobileSuspenseQueryKey, ...(settings.request.path ? [settings.request.path] : []), ...(settings.request.query ? [settings.request.query] : []), ...(settings.request.body ? [settings.request.body] : [])],
+    queryFn: async () => postApiAuthGoogleMobile({ ...settings.request }),
+    ...settings.params
+});
+
+export const usePostApiAuthGoogleMobileSuspenseQuery = <TData = PostApiAuthGoogleMobileHookData, TError = AuthControllerMobileGoogleLoginError>(...args: Parameters<typeof postApiAuthGoogleMobileSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(postApiAuthGoogleMobileSuspenseQueryOptions<TData, TError>(...args));
 
 type PostApiAuthRegisterHookData = Awaited<ReturnType<typeof postApiAuthRegister>>;
 
@@ -295,6 +336,47 @@ export const patchApiAuthMeSuspenseQueryOptions = <TData = PatchApiAuthMeHookDat
 
 export const usePatchApiAuthMeSuspenseQuery = <TData = PatchApiAuthMeHookData, TError = DefaultError>(...args: Parameters<typeof patchApiAuthMeSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(patchApiAuthMeSuspenseQueryOptions<TData, TError>(...args));
 
+type GetApiBooksChangesHookData = Awaited<ReturnType<typeof getApiBooksChanges>>;
+
+export const getApiBooksChangesQueryKey = "getApiBooksChangesQueryKey";
+
+export const getApiBooksChangesQueryOptions = <TData = GetApiBooksChangesHookData, TError = DefaultError>(settings?: {
+    params?: Omit<UseQueryOptions<GetApiBooksChangesHookData, TError, TData>, "queryKey">;
+    request?: NonNullable<Parameters<typeof getApiBooksChanges>[0]>;
+}) => queryOptions({
+    queryKey: [getApiBooksChangesQueryKey, ...(settings?.request?.path ? [settings?.request?.path] : []), ...(settings?.request?.query ? [settings?.request?.query] : []), ...(settings?.request?.body ? [settings?.request?.body] : [])],
+    queryFn: async () => getApiBooksChanges({ ...settings?.request }),
+    ...settings?.params
+});
+
+export const useGetApiBooksChangesQuery = <TData = GetApiBooksChangesHookData, TError = DefaultError>(...args: Parameters<typeof getApiBooksChangesQueryOptions<TData, TError>>) => useQuery(getApiBooksChangesQueryOptions<TData, TError>(...args));
+
+export const getApiBooksChangesMutationKey = "getApiBooksChangesMutationKey";
+
+type GetApiBooksChangesMutationVariables = Parameters<typeof getApiBooksChanges>[0];
+
+export const useGetApiBooksChangesMutation = <TError = DefaultError, TContext = unknown>(settings?: {
+    params?: UseMutationOptions<GetApiBooksChangesHookData, TError, GetApiBooksChangesMutationVariables, TContext>;
+    request?: NonNullable<GetApiBooksChangesMutationVariables>;
+}) => useMutation({
+    mutationKey: [getApiBooksChangesMutationKey],
+    mutationFn: async (params) => getApiBooksChanges({ ...settings?.request, ...params }),
+    ...settings?.params
+});
+
+export const getApiBooksChangesSuspenseQueryKey = "getApiBooksChangesSuspenseQueryKey";
+
+export const getApiBooksChangesSuspenseQueryOptions = <TData = GetApiBooksChangesHookData, TError = DefaultError>(settings?: {
+    params?: Omit<UseSuspenseQueryOptions<GetApiBooksChangesHookData, TError, TData>, "queryKey">;
+    request?: NonNullable<Parameters<typeof getApiBooksChanges>[0]>;
+}) => queryOptions({
+    queryKey: [getApiBooksChangesSuspenseQueryKey, ...(settings?.request?.path ? [settings?.request?.path] : []), ...(settings?.request?.query ? [settings?.request?.query] : []), ...(settings?.request?.body ? [settings?.request?.body] : [])],
+    queryFn: async () => getApiBooksChanges({ ...settings?.request }),
+    ...settings?.params
+});
+
+export const useGetApiBooksChangesSuspenseQuery = <TData = GetApiBooksChangesHookData, TError = DefaultError>(...args: Parameters<typeof getApiBooksChangesSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(getApiBooksChangesSuspenseQueryOptions<TData, TError>(...args));
+
 type GetApiBooksIsbnByIsbnHookData = Awaited<ReturnType<typeof getApiBooksIsbnByIsbn>>;
 
 export const getApiBooksIsbnByIsbnQueryKey = "getApiBooksIsbnByIsbnQueryKey";
@@ -540,6 +622,47 @@ export const patchApiBookByIdSuspenseQueryOptions = <TData = PatchApiBookByIdHoo
 });
 
 export const usePatchApiBookByIdSuspenseQuery = <TData = PatchApiBookByIdHookData, TError = BooksControllerUpdateError>(...args: Parameters<typeof patchApiBookByIdSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(patchApiBookByIdSuspenseQueryOptions<TData, TError>(...args));
+
+type PostApiBooksSyncHookData = Awaited<ReturnType<typeof postApiBooksSync>>;
+
+export const postApiBooksSyncQueryKey = "postApiBooksSyncQueryKey";
+
+export const postApiBooksSyncQueryOptions = <TData = PostApiBooksSyncHookData, TError = BooksControllerSyncError>(settings: {
+    params?: Omit<UseQueryOptions<PostApiBooksSyncHookData, TError, TData>, "queryKey">;
+    request: NonNullable<Parameters<typeof postApiBooksSync>[0]>;
+}) => queryOptions({
+    queryKey: [postApiBooksSyncQueryKey, ...(settings.request.path ? [settings.request.path] : []), ...(settings.request.query ? [settings.request.query] : []), ...(settings.request.body ? [settings.request.body] : [])],
+    queryFn: async () => postApiBooksSync({ ...settings.request }),
+    ...settings.params
+});
+
+export const usePostApiBooksSyncQuery = <TData = PostApiBooksSyncHookData, TError = BooksControllerSyncError>(...args: Parameters<typeof postApiBooksSyncQueryOptions<TData, TError>>) => useQuery(postApiBooksSyncQueryOptions<TData, TError>(...args));
+
+export const postApiBooksSyncMutationKey = "postApiBooksSyncMutationKey";
+
+type PostApiBooksSyncMutationVariables = Parameters<typeof postApiBooksSync>[0];
+
+export const usePostApiBooksSyncMutation = <TError = BooksControllerSyncError, TContext = unknown>(settings?: {
+    params?: UseMutationOptions<PostApiBooksSyncHookData, TError, PostApiBooksSyncMutationVariables, TContext>;
+    request?: NonNullable<PostApiBooksSyncMutationVariables>;
+}) => useMutation({
+    mutationKey: [postApiBooksSyncMutationKey],
+    mutationFn: async (params) => postApiBooksSync({ ...settings?.request, ...params }),
+    ...settings?.params
+});
+
+export const postApiBooksSyncSuspenseQueryKey = "postApiBooksSyncSuspenseQueryKey";
+
+export const postApiBooksSyncSuspenseQueryOptions = <TData = PostApiBooksSyncHookData, TError = BooksControllerSyncError>(settings: {
+    params?: Omit<UseSuspenseQueryOptions<PostApiBooksSyncHookData, TError, TData>, "queryKey">;
+    request: NonNullable<Parameters<typeof postApiBooksSync>[0]>;
+}) => queryOptions({
+    queryKey: [postApiBooksSyncSuspenseQueryKey, ...(settings.request.path ? [settings.request.path] : []), ...(settings.request.query ? [settings.request.query] : []), ...(settings.request.body ? [settings.request.body] : [])],
+    queryFn: async () => postApiBooksSync({ ...settings.request }),
+    ...settings.params
+});
+
+export const usePostApiBooksSyncSuspenseQuery = <TData = PostApiBooksSyncHookData, TError = BooksControllerSyncError>(...args: Parameters<typeof postApiBooksSyncSuspenseQueryOptions<TData, TError>>) => useSuspenseQuery(postApiBooksSyncSuspenseQueryOptions<TData, TError>(...args));
 
 type PostApiBooksImportHookData = Awaited<ReturnType<typeof postApiBooksImport>>;
 

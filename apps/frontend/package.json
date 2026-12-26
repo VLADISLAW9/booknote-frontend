@@ -14,9 +14,24 @@
     "lint:fix": "eslint . --fix --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "start:prod": "next start",
-    "format:check": "oxfmt --check ."
+    "format:check": "oxfmt --check .",
+    "mobile:build": "next build mobile && node mobile/copy-assets.mjs",
+    "mobile:sync": "yarn mobile:build && cap sync",
+    "mobile:android": "yarn mobile:sync && cap open android",
+    "mobile:ios": "yarn mobile:sync && cap open ios",
+    "mobile:ipa": "bash mobile/build-ipa.sh",
+    "mobile:apk": "yarn mobile:sync && cd android && ./gradlew :app:assembleDebug",
+    "mobile:preview": "BOOKNOTE_PREVIEW=1 yarn mobile:sync && cd android && ./gradlew :app:assemblePreview"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/browser": "8.0.6",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/ios": "8.7.2",
+    "@capacitor/network": "8.0.2",
+    "@capacitor/share": "8.0.4",
     "@hookform/resolvers": "^5.4.0",
     "@radix-ui/react-alert-dialog": "^1.2.4",
     "@radix-ui/react-avatar": "^1.3.4",
@@ -48,6 +63,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.2",
     "@siberiacancode/apicraft": "^1.11.2",
     "@siberiacancode/eslint": "^2.20.0",
     "@tailwindcss/postcss": "4",

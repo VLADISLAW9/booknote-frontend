@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
-export const avatarUrlSchema = z.url({ protocol: /^https?$/i }).refine((value) => {
-  if (!URL.canParse(value)) return false;
-  const url = new URL(value);
-  return !url.username && !url.password;
-});
+import { isImageUrl } from '@/src/utils/helpers';
+
+export const avatarUrlSchema = z.string().refine(isImageUrl);
 
 export const profileFormSchema = z.object({
   name: z.string().trim().min(1, 'Введите имя').max(100, 'Максимум 100 символов'),

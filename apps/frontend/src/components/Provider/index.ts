@@ -1,2 +1,2 @@
-export { InstallContext } from './components';
+export { InstallContext, QueryProvider } from './components';
 export * from './Provider';

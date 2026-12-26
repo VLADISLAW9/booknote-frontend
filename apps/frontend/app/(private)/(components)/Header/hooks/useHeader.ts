@@ -1,15 +1,15 @@
-import { useParams, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 
 import { ROUTES } from '@/src/utils/constants';
 
 export const useHeader = () => {
   const pathname = usePathname();
-  const params = useParams<{ id?: string }>();
+  const id = pathname.split('/')[2];
 
-  const bookId = params.id && pathname === ROUTES.BOOK(params.id) ? params.id : undefined;
+  const bookId =
+    id && pathname !== ROUTES.BOOK_ADD && pathname === ROUTES.BOOK(id) ? id : undefined;
 
-  const editingBookId =
-    params.id && pathname === ROUTES.BOOK_EDIT(params.id) ? params.id : undefined;
+  const editingBookId = id && pathname === ROUTES.BOOK_EDIT(id) ? id : undefined;
 
   return { state: { bookId, editingBookId } };
 };

@@ -1,25 +1,29 @@
-import type { BooksQuery } from './(helpers)';
+'use client';
 
+import { useLibrary, useLibraryPosition } from '../(hooks)';
 import { BookCount, BookResults, BookSearchInput, EmptyLibrary } from './(components)';
-import { loadBooks } from './(helpers)';
+import { useBookSearchInput } from './(components)/BookSearchInput/hooks';
 
-interface BooksPageProps {
-  searchParams: Promise<BooksQuery>;
-}
+const BooksPage = () => {
+  const books = useLibrary();
+  useLibraryPosition();
+  const { state, functions } = useBookSearchInput();
+  const search = state.title.trim().toLowerCase();
+  const results = books.filter(
+    (book) =>
+      (!state.status || book.readingStatus === state.status) &&
+      (!search ||
+        [book.title, book.author, book.genre].some((value) => value.toLowerCase().includes(search)))
+  );
 
-const BooksPage = async ({ searchParams }: BooksPageProps) => {
-  const params = await searchParams;
-  const title = params.title?.trim();
-  const books = await loadBooks({ readingStatus: params.readingStatus, title });
-
-  if (!books.length && !title && !params.readingStatus) return <EmptyLibrary />;
+  if (!books.length) return <EmptyLibrary />;
 
   return (
     <>
       <h1>Ваша библиотека</h1>
-      <BookCount count={books.length} />
-      <BookSearchInput />
-      <BookResults books={books} />
+      <BookCount count={results.length} />
+      <BookSearchInput functions={functions} state={state} />
+      <BookResults books={results} onReset={functions.reset} />
     </>
   );
 };

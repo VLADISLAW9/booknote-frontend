@@ -3,7 +3,10 @@ import { eslint } from '@siberiacancode/eslint';
 export default eslint({
   ignores: [
     'generated/api/**',
-    '.next/**',
+    '**/.next/**',
+    'mobile/out/**',
+    'android/**',
+    'ios/**',
     '.turbo/**',
     '.agents/**',
     '.codex/**',

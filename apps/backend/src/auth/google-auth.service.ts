@@ -3,8 +3,23 @@ import { Buffer } from 'node:buffer';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import process from 'node:process';
 
+import type { MobileGoogleLoginDto } from './dto/mobile-google-login.dto';
+
+interface GoogleIdentity {
+  email: string;
+  googleSubject: string;
+  name: string;
+}
+
+interface MobileLogin {
+  challenge: string;
+  expiresAt: number;
+  identity: GoogleIdentity;
+}
+
 @Injectable()
 export class GoogleAuthService {
+  private readonly mobileLogins = new Map<string, MobileLogin>();
   private readonly clientId = process.env.GOOGLE_CLIENT_ID;
   private readonly clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   private readonly redirectUri =
@@ -29,7 +44,11 @@ export class GoogleAuthService {
     return { url: url.href, verifier };
   }
 
-  async getIdentity(code: unknown, state: unknown, verifier: string | null) {
+  async getIdentity(
+    code: unknown,
+    state: unknown,
+    verifier: string | null
+  ): Promise<GoogleIdentity> {
     if (
       !this.clientId ||
       !this.clientSecret ||
@@ -88,6 +107,41 @@ export class GoogleAuthService {
     const email = profile.email.trim().toLowerCase();
     const name = typeof profile.name === 'string' ? profile.name.trim().slice(0, 100) : '';
     return { googleSubject: profile.sub, email, name: name || email.slice(0, 100) };
+  }
+
+  // Only a short-lived ticket crosses the browser/app boundary. Exchanging it
+  // also requires the verifier retained by the initiating WebView.
+  mobileCallback(challenge: string, result: 'failed' | 'unavailable' | GoogleIdentity) {
+    const url = new URL('io.github.vladislaw9.booknote://auth/google');
+    url.searchParams.set('state', challenge);
+    if (typeof result === 'string') {
+      url.searchParams.set('error', result);
+    } else {
+      const ticket = randomBytes(32).toString('base64url');
+      this.mobileLogins.set(ticket, {
+        challenge,
+        identity: result,
+        expiresAt: Date.now() + 60_000
+      });
+      setTimeout(() => this.mobileLogins.delete(ticket), 60_000).unref();
+      url.searchParams.set('ticket', ticket);
+    }
+    return url.href;
+  }
+
+  consumeMobileLogin(dto: MobileGoogleLoginDto): GoogleIdentity {
+    const login = this.mobileLogins.get(dto?.ticket);
+    if (
+      !login ||
+      login.expiresAt <= Date.now() ||
+      typeof dto.verifier !== 'string' ||
+      !/^[\w-]{43}$/.test(dto.verifier) ||
+      !timingSafeEqual(Buffer.from(login.challenge), Buffer.from(this.getChallenge(dto.verifier)))
+    ) {
+      throw new UnauthorizedException('Invalid mobile sign-in');
+    }
+    this.mobileLogins.delete(dto.ticket);
+    return login.identity;
   }
 
   private getChallenge(verifier: string): string {

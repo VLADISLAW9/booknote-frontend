@@ -9,6 +9,7 @@ import {
   HttpCode,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -33,6 +34,7 @@ import { extractCookieValue } from './auth-cookie';
 import { AuthService } from './auth.service';
 import { AuthResponseDto, PublicUserResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
+import { MobileGoogleLoginDto } from './dto/mobile-google-login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { GoogleAuthService } from './google-auth.service';
@@ -55,18 +57,27 @@ export class AuthController {
 
   @ApiExcludeEndpoint()
   @Get('google')
-  startGoogleLogin(@Res() response: Response): void {
+  startGoogleLogin(@Res() response: Response, @Query('mobile') mobile: unknown): void {
+    const challenge = typeof mobile === 'string' && /^[\w-]{43}$/.test(mobile) ? mobile : null;
     response.set('Cache-Control', 'no-store');
     const authorization = this.googleAuthService.createAuthorizationRequest();
     if (!authorization) {
-      response.redirect(new URL('/auth?google=unavailable', this.frontendOrigin).href);
+      response.redirect(
+        challenge
+          ? this.googleAuthService.mobileCallback(challenge, 'unavailable')
+          : new URL('/auth?google=unavailable', this.frontendOrigin).href
+      );
       return;
     }
 
-    response.cookie(this.googleCookieName, authorization.verifier, {
-      ...this.getGoogleCookieOptions(),
-      maxAge: 10 * 60 * 1000
-    });
+    response.cookie(
+      this.googleCookieName,
+      challenge ? `${authorization.verifier}.${challenge}` : authorization.verifier,
+      {
+        ...this.getGoogleCookieOptions(),
+        maxAge: 10 * 60 * 1000
+      }
+    );
     response.redirect(authorization.url);
   }
 
@@ -76,22 +87,63 @@ export class AuthController {
     response.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     response.clearCookie(this.googleCookieName, this.getGoogleCookieOptions());
 
+    let mobile: string | undefined;
     try {
-      const verifier = extractCookieValue(request, this.googleCookieName);
+      const [verifier, challenge] = (
+        extractCookieValue(request, this.googleCookieName) ?? ''
+      ).split('.');
+      if (challenge && /^[\w-]{43}$/.test(challenge)) mobile = challenge;
       const identity = await this.googleAuthService.getIdentity(
         request.query.code,
         request.query.state,
         verifier
       );
+      if (mobile) {
+        response.redirect(this.googleAuthService.mobileCallback(mobile, identity));
+        return;
+      }
       const authResponse = await this.authService.loginWithGoogle(identity);
       this.setAuthCookies(response, authResponse);
     } catch (error) {
+      if (mobile) {
+        response.redirect(this.googleAuthService.mobileCallback(mobile, 'failed'));
+        return;
+      }
       const status = error instanceof ConflictException ? 'email-in-use' : 'failed';
       response.redirect(new URL(`/auth?google=${status}`, this.frontendOrigin).href);
       return;
     }
 
     response.redirect(new URL('/books', this.frontendOrigin).href);
+  }
+
+  @ApiOperation({ summary: 'Complete Google sign-in from the native Booknote app' })
+  @ApiWrappedSuccessResponse({
+    status: 200,
+    description: 'Native session established.',
+    type: AuthResponseDto
+  })
+  @ApiWrappedErrorResponse({
+    status: 401,
+    description: 'Invalid or expired ticket.',
+    example: 'Invalid mobile sign-in'
+  })
+  @ApiWrappedErrorResponse({
+    status: 409,
+    description: 'Email is already registered.',
+    example: 'User with this email already exists'
+  })
+  @HttpCode(200)
+  @Post('google/mobile')
+  async mobileGoogleLogin(
+    @Body() dto: MobileGoogleLoginDto,
+    @Res({ passthrough: true }) response: Response
+  ) {
+    const identity = this.googleAuthService.consumeMobileLogin(dto);
+    const auth = await this.authService.loginWithGoogle(identity);
+    response.set('Cache-Control', 'no-store');
+    this.setAuthCookies(response, auth);
+    return this.toPublicAuthResponse(auth);
   }
 
   private getGoogleCookieOptions() {

@@ -27,22 +27,25 @@
       h1 {
         font-size: 24px;
       }
-      a {
-        display: inline-block;
-        padding: 14px 28px;
-        border-radius: 32px;
-        background: #15765e;
-        color: white;
-        text-decoration: none;
-      }
     </style>
   </head>
   <body>
     <main>
       <img src="/booknote-192.png" width="72" height="72" alt="Booknote" />
       <h1>Нет подключения к интернету</h1>
-      <p>Проверьте соединение и попробуйте снова.</p>
-      <a href="">Повторить</a>
+      <p role="status">Страница откроется, когда появится связь.</p>
     </main>
+    <script>
+      window.addEventListener('online', () => location.reload(), { once: true });
+      setInterval(async () => {
+        if (document.hidden || !navigator.onLine) return;
+        try {
+          const response = await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
+          if (response.ok) location.reload();
+        } catch {
+          // Keep the offline page in place until the site is reachable.
+        }
+      }, 15000);
+    </script>
   </body>
 </html>

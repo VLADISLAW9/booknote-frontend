@@ -1,5 +1,4 @@
 import { SearchXIcon } from 'lucide-react';
-import Link from 'next/link';
 
 import type { BookResponseDto } from '@/generated/api';
 
@@ -9,15 +8,15 @@ import {
   EmptyStateDescription,
   EmptyStateTitle
 } from '@/src/components/ui/empty-state';
-import { ROUTES } from '@/src/utils/constants';
 
 import { BookItem } from '../BookItem/BookItem';
 
 interface BookResultsProps {
   books: BookResponseDto[];
+  onReset: () => void;
 }
 
-export const BookResults = ({ books }: BookResultsProps) => {
+export const BookResults = ({ books, onReset }: BookResultsProps) => {
   if (!books.length) {
     return (
       <EmptyState className='mt-7 gap-3 rounded-3xl p-6'>
@@ -26,10 +25,8 @@ export const BookResults = ({ books }: BookResultsProps) => {
         <EmptyStateDescription>
           Попробуйте другое название или измените фильтр.
         </EmptyStateDescription>
-        <Button asChild variant='liquid'>
-          <Link replace href={ROUTES.BOOKS} scroll={false}>
-            Сбросить поиск и фильтры
-          </Link>
+        <Button variant='liquid' onClick={onReset}>
+          Сбросить поиск и фильтры
         </Button>
       </EmptyState>
     );

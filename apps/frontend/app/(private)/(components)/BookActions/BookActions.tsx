@@ -1,6 +1,6 @@
 import { EllipsisIcon, PencilIcon, Trash2Icon } from 'lucide-react';
-import Link from 'next/link';
 
+import { LibraryLink } from '@/app/(private)/(components)/LibraryLink/LibraryLink';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -48,10 +48,10 @@ export const BookActions = ({ bookId }: BookActionsProps) => {
           }}
         >
           <DropdownMenuItem asChild>
-            <Link href={ROUTES.BOOK_EDIT(bookId)}>
+            <LibraryLink href={ROUTES.BOOK_EDIT(bookId)}>
               <PencilIcon aria-hidden='true' className='size-4' />
               Редактировать
-            </Link>
+            </LibraryLink>
           </DropdownMenuItem>
           <DropdownMenuItem
             className='text-danger focus:text-danger'

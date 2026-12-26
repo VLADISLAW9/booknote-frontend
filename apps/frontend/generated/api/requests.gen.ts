@@ -2,9 +2,11 @@
 
 import type { ApicraftFetchesResponse, FetchesRequestParams } from "@siberiacancode/apicraft";
 
-import type { AuthControllerDeleteAccountData, AuthControllerDeleteAccountError, AuthControllerDeleteAccountResponse, AuthControllerLoginData, AuthControllerLoginError, AuthControllerLoginResponse, AuthControllerLogoutData, AuthControllerLogoutResponse, AuthControllerMeData, AuthControllerMeError, AuthControllerMeResponse, AuthControllerRefreshData, AuthControllerRefreshError, AuthControllerRefreshResponse, AuthControllerRegisterData, AuthControllerRegisterError, AuthControllerRegisterResponse, AuthControllerUpdateProfileData, AuthControllerUpdateProfileResponse, BooksControllerCreateData, BooksControllerCreateError, BooksControllerCreateResponse, BooksControllerFindAllData, BooksControllerFindAllError, BooksControllerFindAllResponse, BooksControllerFindOneData, BooksControllerFindOneError, BooksControllerFindOneResponse, BooksControllerImportBooksData, BooksControllerImportBooksError, BooksControllerImportBooksResponse, BooksControllerLookupData, BooksControllerLookupResponse, BooksControllerRemoveData, BooksControllerRemoveError, BooksControllerRemoveResponse, BooksControllerUpdateData, BooksControllerUpdateError, BooksControllerUpdateResponse } from "./types.gen";
+import type { AuthControllerDeleteAccountData, AuthControllerDeleteAccountError, AuthControllerDeleteAccountResponse, AuthControllerLoginData, AuthControllerLoginError, AuthControllerLoginResponse, AuthControllerLogoutData, AuthControllerLogoutResponse, AuthControllerMeData, AuthControllerMeError, AuthControllerMeResponse, AuthControllerMobileGoogleLoginData, AuthControllerMobileGoogleLoginError, AuthControllerMobileGoogleLoginResponse, AuthControllerRefreshData, AuthControllerRefreshError, AuthControllerRefreshResponse, AuthControllerRegisterData, AuthControllerRegisterError, AuthControllerRegisterResponse, AuthControllerUpdateProfileData, AuthControllerUpdateProfileResponse, BooksControllerCreateData, BooksControllerCreateError, BooksControllerCreateResponse, BooksControllerFindAllData, BooksControllerFindAllError, BooksControllerFindAllResponse, BooksControllerFindOneData, BooksControllerFindOneError, BooksControllerFindOneResponse, BooksControllerImportBooksData, BooksControllerImportBooksError, BooksControllerImportBooksResponse, BooksControllerLookupData, BooksControllerLookupResponse, BooksControllerRemoveData, BooksControllerRemoveError, BooksControllerRemoveResponse, BooksControllerSyncData, BooksControllerSyncError, BooksControllerSyncResponse, BooksControllerUpdateData, BooksControllerUpdateError, BooksControllerUpdateResponse, BooksControllerWaitForChangesData, BooksControllerWaitForChangesResponse } from "./types.gen";
 
 import { instance } from "../../src/utils/api/instance";
+
+export type PostApiAuthGoogleMobileRequestParams = FetchesRequestParams<AuthControllerMobileGoogleLoginData>;
 
 export type PostApiAuthRegisterRequestParams = FetchesRequestParams<AuthControllerRegisterData>;
 
@@ -20,6 +22,8 @@ export type GetApiAuthMeRequestParams = FetchesRequestParams<AuthControllerMeDat
 
 export type PatchApiAuthMeRequestParams = FetchesRequestParams<AuthControllerUpdateProfileData>;
 
+export type GetApiBooksChangesRequestParams = FetchesRequestParams<BooksControllerWaitForChangesData> | void;
+
 export type GetApiBooksIsbnByIsbnRequestParams = FetchesRequestParams<BooksControllerLookupData>;
 
 export type GetApiBooksRequestParams = FetchesRequestParams<BooksControllerFindAllData> | void;
@@ -32,7 +36,14 @@ export type GetApiBookByIdRequestParams = FetchesRequestParams<BooksControllerFi
 
 export type PatchApiBookByIdRequestParams = FetchesRequestParams<BooksControllerUpdateData>;
 
+export type PostApiBooksSyncRequestParams = FetchesRequestParams<BooksControllerSyncData>;
+
 export type PostApiBooksImportRequestParams = FetchesRequestParams<BooksControllerImportBooksData>;
+
+export const postApiAuthGoogleMobile = ({ config, body }: PostApiAuthGoogleMobileRequestParams): Promise<ApicraftFetchesResponse<AuthControllerMobileGoogleLoginResponse, AuthControllerMobileGoogleLoginError>> => instance.call("POST", "/api/auth/google/mobile", {
+    body,
+    ...config
+});
 
 export const postApiAuthRegister = ({ config, body }: PostApiAuthRegisterRequestParams): Promise<ApicraftFetchesResponse<AuthControllerRegisterResponse, AuthControllerRegisterError>> => instance.call("POST", "/api/auth/register", {
     body,
@@ -66,6 +77,11 @@ export const patchApiAuthMe = ({ config, body }: PatchApiAuthMeRequestParams): P
     ...config
 });
 
+export const getApiBooksChanges = ({ config, query }: GetApiBooksChangesRequestParams = {}): Promise<ApicraftFetchesResponse<BooksControllerWaitForChangesResponse>> => instance.call("GET", "/api/books/changes", {
+    query,
+    ...config
+});
+
 export const getApiBooksIsbnByIsbn = ({ config, path }: GetApiBooksIsbnByIsbnRequestParams): Promise<ApicraftFetchesResponse<BooksControllerLookupResponse>> => instance.call("GET", `/api/books/isbn/${path.isbn}`, {
     ...config
 });
@@ -89,6 +105,11 @@ export const getApiBookById = ({ config, path }: GetApiBookByIdRequestParams): P
 });
 
 export const patchApiBookById = ({ config, body, path }: PatchApiBookByIdRequestParams): Promise<ApicraftFetchesResponse<BooksControllerUpdateResponse, BooksControllerUpdateError>> => instance.call("PATCH", `/api/books/${path.id}`, {
+    body,
+    ...config
+});
+
+export const postApiBooksSync = ({ config, body }: PostApiBooksSyncRequestParams): Promise<ApicraftFetchesResponse<BooksControllerSyncResponse, BooksControllerSyncError>> => instance.call("POST", "/api/books/sync", {
     body,
     ...config
 });

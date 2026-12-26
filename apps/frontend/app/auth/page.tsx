@@ -1,8 +1,4 @@
-import Image from 'next/image';
-
-import { Button } from '@/src/components/ui/button';
-
-import { AuthTabs } from './(components)';
+import { AuthPanel } from './(components)';
 import { GOOGLE_ERRORS } from './(constants)';
 
 interface AuthPageProps {
@@ -18,28 +14,7 @@ const AuthPage = async ({ searchParams }: AuthPageProps) => {
     process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
   ).href;
 
-  return (
-    <div className='grid gap-6'>
-      <AuthTabs />
-
-      <Button
-        asChild
-        className='gap-2.5 border border-[#747775] bg-white text-[#1f1f1f] hover:bg-[#f2f2f2] focus-visible:ring-[#4285f4]'
-        size='lg'
-        variant='default'
-      >
-        <a href={googleLoginUrl}>
-          <Image alt='' height={20} src='/google-g.svg' width={20} />
-          Войти через Google
-        </a>
-      </Button>
-      {googleError && (
-        <p className='text-center text-sm text-destructive' role='alert'>
-          {googleError}
-        </p>
-      )}
-    </div>
-  );
+  return <AuthPanel googleError={googleError} googleUrl={googleLoginUrl} />;
 };
 
 export default AuthPage;

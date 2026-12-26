@@ -1,28 +1,18 @@
-import { Calendar, ShapesIcon } from 'lucide-react';
-import Image from 'next/image';
-import { notFound } from 'next/navigation';
+'use client';
 
-import { getApiBookById } from '@/generated/api';
+import { Calendar, ShapesIcon } from 'lucide-react';
+
+import { useLibraryBook } from '@/app/(private)/(hooks)';
+import { BookCover } from '@/app/(private)/books/(components)/BookCover/BookCover';
 import { Card } from '@/src/components/ui/card';
 
 import { getReadingPercentage } from '../(helpers)';
 import { ChangeProgressButton } from './(components)/ChangeProgressButton/ChangeProgressButton';
+import BookLoading from './loading';
 
-interface BookPageParams {
-  id: string;
-}
-
-interface BookPageProps {
-  params: Promise<BookPageParams>;
-}
-
-const BookPage = async (props: BookPageProps) => {
-  const params = await props.params;
-  const getApiBookByIdResponse = await getApiBookById({ path: { id: params.id } });
-
-  const book = getApiBookByIdResponse.data.success ? getApiBookByIdResponse.data.data : null;
-
-  if (!book) return notFound();
+const BookPage = () => {
+  const book = useLibraryBook();
+  if (!book) return <BookLoading />;
 
   const readingPercentage = getReadingPercentage({
     currentPage: book.currentPage,
@@ -48,12 +38,11 @@ const BookPage = async (props: BookPageProps) => {
   return (
     <>
       <div className='grid justify-items-center gap-3 pb-6 text-center'>
-        <Image
-          unoptimized
+        <BookCover
           alt={book.title}
           className='h-[300px] max-w-full rounded-[18px] object-cover'
+          cover={book.cover}
           height={300}
-          src={book.cover || '/book-cover.svg'}
           width={200}
         />
         <h1>{book.title}</h1>
@@ -80,7 +69,7 @@ const BookPage = async (props: BookPageProps) => {
           />
         )}
         <div>
-          <ChangeProgressButton currentPage={book.currentPage} totalPages={book.totalPages} />
+          <ChangeProgressButton book={book} />
         </div>
       </Card>
       <div className='mt-6 grid grid-cols-2 gap-4'>

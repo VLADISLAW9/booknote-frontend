@@ -1,25 +1,32 @@
 import type { ReactNode } from 'react';
 
-import { ScrollArea } from '@/src/components/ui/scroll-area';
-import { Toaster } from '@/src/components/ui/sonner';
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 
-import { Header, Navigation } from './(components)';
+import { QueryProvider } from '@/src/components/Provider';
+
+import { LibraryProvider } from './(components)';
+import { libraryQuery } from './books/(helpers)';
 
 interface PrivateLayoutProps {
   children: ReactNode;
 }
 
-const PrivateLayout = ({ children }: PrivateLayoutProps) => (
-  <div className='relative h-dvh'>
-    <Header />
-    <Toaster position='top-center' />
-    <ScrollArea className='h-full'>
-      <main className='mx-auto w-full max-w-[760px] px-4 min-[481px]:px-6 pt-[calc(6.5rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))]'>
-        {children}
-      </main>
-    </ScrollArea>
-    <Navigation />
-  </div>
-);
+export const dynamic = 'force-dynamic';
+
+const PrivateLayout = ({ children }: PrivateLayoutProps) => {
+  const client = new QueryClient();
+  void client.prefetchQuery(libraryQuery);
+  const state = dehydrate(client, {
+    shouldDehydrateQuery: (query) => query.state.status !== 'error'
+  });
+
+  return (
+    <QueryProvider>
+      <HydrationBoundary state={state}>
+        <LibraryProvider>{children}</LibraryProvider>
+      </HydrationBoundary>
+    </QueryProvider>
+  );
+};
 
 export default PrivateLayout;

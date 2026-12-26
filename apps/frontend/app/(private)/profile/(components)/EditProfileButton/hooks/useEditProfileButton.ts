@@ -1,12 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDebounceValue, useDisclosure } from '@siberiacancode/reactuse';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import type { PublicUserResponseDto } from '@/generated/api';
 
-import { usePatchApiAuthMeMutation } from '@/generated/api';
+import { useOffline } from '@/app/(private)/(hooks)';
+import { getApiAuthMeQueryKey, usePatchApiAuthMeMutation } from '@/generated/api';
 
 import type { ProfileFormValues } from '../constants';
 
@@ -18,6 +20,8 @@ export interface UseEditProfileButtonParams {
 
 export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
   const router = useRouter();
+  const client = useQueryClient();
+  const { localNavigation } = useOffline();
   const dialog = useDisclosure();
   const updateProfile = usePatchApiAuthMeMutation();
   const form = useForm<ProfileFormValues>({
@@ -41,7 +45,8 @@ export const useEditProfileButton = (params: UseEditProfileButtonParams) => {
       });
       dialog.close();
       toast.success('Профиль сохранён');
-      router.refresh();
+      if (localNavigation) await client.invalidateQueries({ queryKey: [getApiAuthMeQueryKey] });
+      else router.refresh();
     } catch {
       form.setError('root', {
         message: 'Не удалось сохранить профиль. Проверьте данные и повторите попытку.'

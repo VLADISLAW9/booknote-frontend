@@ -42,7 +42,8 @@ export const BookForm = (props: BookFormProps) => {
   return (
     <form noValidate className='flex flex-col gap-5.5' onSubmit={functions.onSubmit}>
       <h1>{props.action === 'add' ? 'Добавить книгу' : 'Изменить книгу'}</h1>
-      {state.headerActions &&
+      {state.canScan &&
+        state.headerActions &&
         createPortal(
           <Button
             aria-busy={state.searching}

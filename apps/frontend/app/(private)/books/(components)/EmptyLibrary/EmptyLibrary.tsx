@@ -1,6 +1,6 @@
 import { PlusIcon, SparkleIcon } from 'lucide-react';
-import Link from 'next/link';
 
+import { LibraryLink } from '@/app/(private)/(components)/LibraryLink/LibraryLink';
 import { Button } from '@/src/components/ui/button';
 import { ROUTES } from '@/src/utils/constants';
 
@@ -28,10 +28,10 @@ export const EmptyLibrary = () => (
       Добавьте книгу, которую сейчас читаете, чтобы отмечать свой прогресс.
     </p>
     <Button asChild className='mt-7' size='lg' variant='default'>
-      <Link href={ROUTES.BOOK_ADD}>
+      <LibraryLink href={ROUTES.BOOK_ADD}>
         <PlusIcon aria-hidden='true' className='size-5' />
         Добавить первую книгу
-      </Link>
+      </LibraryLink>
     </Button>
   </section>
 );

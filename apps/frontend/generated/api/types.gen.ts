@@ -17,6 +17,17 @@ export interface AuthResponseDto {
     user: PublicUserResponseDto;
 }
 
+export interface MobileGoogleLoginDto {
+    /**
+     * One-time ticket from the system browser
+     */
+    ticket: string;
+    /**
+     * Verifier generated on the requesting device
+     */
+    verifier: string;
+}
+
 export interface RegisterDto {
     email: string;
     name: string;
@@ -31,6 +42,10 @@ export interface LoginDto {
 export interface UpdateProfileDto {
     avatarUrl: string | null;
     name: string;
+}
+
+export interface LibraryRevisionDto {
+    revision: string;
 }
 
 export interface BookLookupDto {
@@ -86,8 +101,8 @@ export interface UpdateBookDto {
     totalPages?: number;
 }
 
-export interface ImportBooksResponseDto {
-    importedCount: number;
+export interface SyncBookResponseDto {
+    book: BookResponseDto | null;
 }
 
 export interface ImportBookDto {
@@ -104,6 +119,17 @@ export interface ImportBookDto {
     startedAt?: string | null;
     title: string;
     totalPages?: number | null;
+}
+
+export interface SyncBookDto {
+    after: ImportBookDto | null;
+    before: ImportBookDto | null;
+    id: string;
+    userId: string;
+}
+
+export interface ImportBooksResponseDto {
+    importedCount: number;
 }
 
 export interface ImportBooksDto {
@@ -129,6 +155,42 @@ export interface CreateBookDto {
      */
     totalPages: number;
 }
+
+export interface AuthControllerMobileGoogleLoginData {
+    body: MobileGoogleLoginDto;
+    path?: never;
+    query?: never;
+    url: '/api/auth/google/mobile';
+}
+
+export interface AuthControllerMobileGoogleLoginErrors {
+    /**
+     * Invalid or expired ticket.
+     */
+    401: ApiErrorResponseDto & {
+        error?: string;
+    };
+    /**
+     * Email is already registered.
+     */
+    409: ApiErrorResponseDto & {
+        error?: string;
+    };
+}
+
+export type AuthControllerMobileGoogleLoginError = AuthControllerMobileGoogleLoginErrors[keyof AuthControllerMobileGoogleLoginErrors];
+
+export interface AuthControllerMobileGoogleLoginResponses {
+    /**
+     * Native session established.
+     */
+    200: {
+        success: true;
+        data: AuthResponseDto;
+    };
+}
+
+export type AuthControllerMobileGoogleLoginResponse = AuthControllerMobileGoogleLoginResponses[keyof AuthControllerMobileGoogleLoginResponses];
 
 export interface AuthControllerRegisterData {
     body: RegisterDto;
@@ -330,6 +392,27 @@ export interface AuthControllerUpdateProfileResponses {
 
 export type AuthControllerUpdateProfileResponse = AuthControllerUpdateProfileResponses[keyof AuthControllerUpdateProfileResponses];
 
+export interface BooksControllerWaitForChangesData {
+    body?: never;
+    path?: never;
+    query?: {
+        since?: string;
+    };
+    url: '/api/books/changes';
+}
+
+export interface BooksControllerWaitForChangesResponses {
+    /**
+     * Current library revision.
+     */
+    200: {
+        success: true;
+        data: LibraryRevisionDto;
+    };
+}
+
+export type BooksControllerWaitForChangesResponse = BooksControllerWaitForChangesResponses[keyof BooksControllerWaitForChangesResponses];
+
 export interface BooksControllerLookupData {
     body?: never;
     path: {
@@ -519,6 +602,36 @@ export interface BooksControllerUpdateResponses {
 }
 
 export type BooksControllerUpdateResponse = BooksControllerUpdateResponses[keyof BooksControllerUpdateResponses];
+
+export interface BooksControllerSyncData {
+    body: SyncBookDto;
+    path?: never;
+    query?: never;
+    url: '/api/books/sync';
+}
+
+export interface BooksControllerSyncErrors {
+    /**
+     * The book was modified on another device.
+     */
+    409: ApiErrorResponseDto & {
+        error?: string;
+    };
+}
+
+export type BooksControllerSyncError = BooksControllerSyncErrors[keyof BooksControllerSyncErrors];
+
+export interface BooksControllerSyncResponses {
+    /**
+     * Change synchronized.
+     */
+    201: {
+        success: true;
+        data: SyncBookResponseDto;
+    };
+}
+
+export type BooksControllerSyncResponse = BooksControllerSyncResponses[keyof BooksControllerSyncResponses];
 
 export interface BooksControllerImportBooksData {
     body: ImportBooksDto;

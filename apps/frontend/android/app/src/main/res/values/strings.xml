@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Booknote</string>
+    <string name="title_activity_main">Booknote</string>
+    <string name="package_name">io.github.vladislaw9.booknote</string>
+    <string name="custom_url_scheme">io.github.vladislaw9.booknote</string>
+</resources>

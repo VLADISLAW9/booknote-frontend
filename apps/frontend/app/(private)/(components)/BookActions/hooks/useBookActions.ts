@@ -1,10 +1,10 @@
 import { useDisclosure } from '@siberiacancode/reactuse';
-import { useRouter } from 'next/navigation';
+import { useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { toast } from 'sonner';
 
-import { useDeleteApiBookByIdMutation } from '@/generated/api';
-import { ROUTES } from '@/src/utils/constants';
+import { useLibraryNavigation, useOffline } from '@/app/(private)/(hooks)';
+import { deleteApiBookByIdMutationKey } from '@/generated/api';
 
 interface UseBookActionsParams {
   bookId: string;
@@ -13,9 +13,24 @@ interface UseBookActionsParams {
 export const useBookActions = ({ bookId }: UseBookActionsParams) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialog = useDisclosure();
-  const router = useRouter();
-  const deletion = useDeleteApiBookByIdMutation();
-  const isDeleting = deletion.isPending || !!deletion.data?.data.success;
+  const { data, save, pending, localNavigation } = useOffline();
+  const { href } = useLibraryNavigation();
+  const deletion = useMutation({
+    mutationKey: [deleteApiBookByIdMutationKey, bookId],
+    networkMode: 'always',
+    mutationFn: async () => {
+      const book =
+        pending.findLast((change) => change.id === bookId)?.after ??
+        data?.books.find((item) => item.id === bookId);
+      if (!book) throw new Error('Книга не найдена');
+      return save(book, null);
+    },
+    onSuccess: () => {
+      toast.success('Книга удалена');
+      if (localNavigation) window.history.replaceState(null, '', href);
+    }
+  });
+  const isDeleting = deletion.isPending || deletion.isSuccess;
 
   const onOpenChange = (open: boolean) => {
     if (isDeleting) return;
@@ -24,24 +39,14 @@ export const useBookActions = ({ bookId }: UseBookActionsParams) => {
   };
 
   const deleteBook = () => {
-    deletion.mutate(
-      { path: { id: bookId } },
-      {
-        onSuccess: (response) => {
-          if (!response.data.success) return;
-          toast.success('Книга удалена');
-          router.replace(ROUTES.BOOKS);
-          router.refresh();
-        }
-      }
-    );
+    deletion.mutate();
   };
 
   return {
     state: {
       open: dialog.opened,
       isDeleting,
-      hasError: deletion.isError || (deletion.isSuccess && !deletion.data.data.success)
+      hasError: deletion.isError
     },
     refs: { triggerRef },
     functions: { onOpenChange, deleteBook }

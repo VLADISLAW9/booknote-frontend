@@ -18,7 +18,14 @@
     "typecheck": "turbo run typecheck",
     "format": "oxfmt --write .",
     "pretty": "yarn format && yarn lint",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "mobile:build": "yarn workspace booknote-frontend mobile:build",
+    "mobile:sync": "yarn workspace booknote-frontend mobile:sync",
+    "mobile:android": "yarn workspace booknote-frontend mobile:android",
+    "mobile:ios": "yarn workspace booknote-frontend mobile:ios",
+    "mobile:ipa": "yarn workspace booknote-frontend mobile:ipa",
+    "mobile:apk": "yarn workspace booknote-frontend mobile:apk",
+    "mobile:preview": "yarn workspace booknote-frontend mobile:preview"
   },
   "devDependencies": {
     "@siberiacancode/lefthook": "^1.2.0",

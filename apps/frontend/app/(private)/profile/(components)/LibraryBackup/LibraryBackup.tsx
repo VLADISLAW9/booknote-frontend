@@ -12,33 +12,37 @@ import {
 } from '@/src/components/ui/alert-dialog';
 
 import { SettingsAction } from '../SettingsAction/SettingsAction';
+import { SyncSettings } from '../SyncSettings/SyncSettings';
 import { useLibraryBackup } from './hooks';
 
 export const LibraryBackup = () => {
   const { state, functions } = useLibraryBackup();
 
   return (
-    <section aria-labelledby='library-backup-heading' className='grid gap-3'>
-      <h2 className='text-base' id='library-backup-heading'>
-        Резервная копия
+    <section aria-labelledby='library-settings-heading' className='grid gap-3'>
+      <h2 className='text-base' id='library-settings-heading'>
+        Библиотека
       </h2>
       <div className='divide-y divide-current/10 overflow-hidden rounded-3xl border border-current/10 bg-white/30'>
+        <SyncSettings />
         <SettingsAction
           detail='JSON'
           disabled={state.operation !== null}
           icon={<DownloadIcon />}
           onClick={functions.exportLibrary}
         >
-          {state.operation === 'export' ? 'Скачиваем копию…' : 'Скачать копию'}
+          {state.operation === 'export' ? 'Готовим копию…' : 'Скачать копию'}
         </SettingsAction>
-        <SettingsAction
-          detail='JSON'
-          disabled={state.operation !== null}
-          icon={<UploadIcon />}
-          onClick={functions.chooseFile}
-        >
-          {state.operation === 'import' ? 'Импортируем книги…' : 'Импортировать книги'}
-        </SettingsAction>
+        {state.canImport && (
+          <SettingsAction
+            detail='JSON'
+            disabled={state.operation !== null}
+            icon={<UploadIcon />}
+            onClick={functions.chooseFile}
+          >
+            {state.operation === 'import' ? 'Импортируем книги…' : 'Импортировать книги'}
+          </SettingsAction>
+        )}
       </div>
       <AlertDialog
         open={Boolean(state.selectedFile)}

@@ -1,57 +1,51 @@
-import { useDebounceCallback, useUnmount } from '@siberiacancode/reactuse';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useIsomorphicLayoutEffect, useWindowEvent } from '@siberiacancode/reactuse';
+import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+
+import { useLibraryNavigation } from '@/app/(private)/(hooks)/useLibraryNavigation';
+import { ROUTES } from '@/src/utils/constants';
+
+import { READING_STATUS_FILTERS } from '../constants';
+
+const readFilters = (params: URLSearchParams) => ({
+  title: params.get('title') ?? '',
+  status:
+    READING_STATUS_FILTERS.find((filter) => filter.value === params.get('readingStatus'))?.value ??
+    ''
+});
 
 export const useBookSearchInput = () => {
-  const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
+  const [state, setState] = useState(() => readFilters(params));
+  const { setHref } = useLibraryNavigation();
+  useIsomorphicLayoutEffect(() => {
+    setHref(window.location.pathname + window.location.search);
+  }, [setHref]);
 
-  const [title, setTitle] = useState(() => params.get('title') ?? '');
-  const [status, setStatus] = useState(() => params.get('readingStatus') ?? '');
+  useWindowEvent('popstate', () => {
+    if (window.location.pathname !== ROUTES.BOOKS) return;
+    setState(readFilters(new URLSearchParams(window.location.search)));
+    setHref(window.location.pathname + window.location.search);
+  });
 
-  const pendingQueryRef = useRef<string | null>(null);
-  const queryString = params.toString();
-
-  const update = (text: string, filter: string) => {
-    const next = new URLSearchParams(params);
-    if (text.trim()) next.set('title', text.trim());
-    else next.delete('title');
-    if (filter) next.set('readingStatus', filter);
-    else next.delete('readingStatus');
-    const query = next.toString();
-    pendingQueryRef.current = query === queryString ? null : query;
-    router.replace(pathname + (query ? `?${query}` : '') + window.location.hash, { scroll: false });
-  };
-
-  const delayedUpdate = useDebounceCallback(update, 400);
-  useUnmount(delayedUpdate.cancel);
-
-  useEffect(() => {
-    const ownUpdate = pendingQueryRef.current === queryString;
-    pendingQueryRef.current = null;
-
-    if (ownUpdate) return;
-    delayedUpdate.cancel();
-    const current = new URLSearchParams(queryString);
-
-    setTitle(current.get('title') ?? '');
-    setStatus(current.get('readingStatus') ?? '');
-  }, [delayedUpdate, queryString]);
-
-  const onTitleUpdate = (value: string) => {
-    setTitle(value);
-    delayedUpdate(value, status);
-  };
-
-  const onReadingStatusUpdate = (value: string) => {
-    delayedUpdate.cancel();
-    setStatus(value);
-    update(title, value);
+  const update = (title: string, status: string) => {
+    const url = new URL(window.location.href);
+    if (title.trim()) url.searchParams.set('title', title.trim());
+    else url.searchParams.delete('title');
+    if (status) url.searchParams.set('readingStatus', status);
+    else url.searchParams.delete('readingStatus');
+    setState({ title, status });
+    const href = url.pathname + url.search;
+    setHref(href);
+    window.history.replaceState(null, '', href + url.hash);
   };
 
   return {
-    state: { title, status },
-    functions: { onTitleUpdate, onReadingStatusUpdate }
+    state,
+    functions: {
+      onTitleUpdate: (title: string) => update(title, state.status),
+      onReadingStatusUpdate: (status: string) => update(state.title, status),
+      reset: () => update('', '')
+    }
   };
 };

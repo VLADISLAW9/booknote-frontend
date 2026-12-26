@@ -7,12 +7,11 @@ import { toast } from 'sonner';
 
 import type { BookLookupDto, BookResponseDto } from '@/generated/api';
 
-import {
-  getApiBooksIsbnByIsbn,
-  usePatchApiBookByIdMutation,
-  usePostApiBooksMutation
-} from '@/generated/api';
+import { useOffline } from '@/app/(private)/(hooks)';
+import { getApiBooksIsbnByIsbn } from '@/generated/api';
+import { withSession } from '@/src/utils/api/session';
 import { ROUTES } from '@/src/utils/constants';
+import { isImageUrl } from '@/src/utils/helpers';
 
 import type { BooksFormValues } from '../constants';
 
@@ -30,11 +29,11 @@ interface BookEditFormParams {
 
 export type UseBookFormParams = BookAddFormParams | BookEditFormParams;
 
-export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
+export const useBookForm = ({ action, initialValues: bookAtOpen }: UseBookFormParams) => {
+  // Compare against the version the reader opened even if a refetch finishes during editing.
+  const [initialValues] = useState(bookAtOpen);
   const router = useRouter();
-
-  const patchApiBookByIdMutation = usePatchApiBookByIdMutation();
-  const postApiBooksMutation = usePostApiBooksMutation();
+  const offline = useOffline();
 
   const booksForm = useForm<BooksFormValues>({
     resolver: zodResolver(booksFormSchema),
@@ -59,7 +58,7 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
   const cover = useWatch({ control: booksForm.control, name: 'cover' }).trim();
   const debouncedCover = useDebounceValue(cover, 350);
   const [failedCover, setFailedCover] = useState<string>();
-  const isCoverUrl = /^https?:\/\//i.test(debouncedCover) && URL.canParse(debouncedCover);
+  const isCoverUrl = isImageUrl(debouncedCover);
   const isLocalCover = /^\/(?![/\\])/.test(debouncedCover);
   const previewSrc =
     cover && (isCoverUrl || isLocalCover) && debouncedCover !== failedCover
@@ -109,7 +108,7 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
     );
     setSearching(true);
     try {
-      const response = await getApiBooksIsbnByIsbn({ path: { isbn } });
+      const response = await withSession(() => getApiBooksIsbnByIsbn({ path: { isbn } }));
       if (!response.data.success) throw new Error('Lookup failed');
       const book = response.data.data;
       if (hasDetails) setPendingBook(book);
@@ -136,39 +135,30 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
   };
 
   const onSubmit = booksForm.handleSubmit(async (data) => {
-    if (action === 'add') {
-      const postApiBooksMutationResponse = await postApiBooksMutation
-        .mutateAsync({
-          body: {
-            ...data,
-            currentPage: data.readingStatus === 'Прочитано' ? data.totalPages : data.currentPage
-          }
-        })
-        .catch(() => null);
-
-      if (!postApiBooksMutationResponse?.data.success) {
-        toast.error('Не удалось добавить книгу. Попробуйте ещё раз.');
-        return;
-      }
-
-      toast.success('Книга добавлена');
-      router.push(ROUTES.BOOK(postApiBooksMutationResponse.data.data.id));
+    if (!offline.data) {
+      toast.error('Библиотека ещё не загружена');
+      return;
     }
-
-    if (action === 'edit') {
-      const patchApiBookByIdMutationResponse = await patchApiBookByIdMutation
-        .mutateAsync({
-          body: data,
-          path: { id: initialValues.id }
-        })
-        .catch(() => null);
-      if (!patchApiBookByIdMutationResponse?.data.success) {
-        toast.error('Не удалось сохранить изменения. Попробуйте ещё раз.');
-        return;
-      }
-      toast.success('Изменения сохранены');
-
-      router.push(ROUTES.BOOK(patchApiBookByIdMutationResponse.data.data.id));
+    const now = new Date().toISOString();
+    const book: BookResponseDto = {
+      ...data,
+      title: data.title.trim(),
+      author: data.author.trim(),
+      currentPage:
+        action === 'add' && data.readingStatus === 'Прочитано' ? data.totalPages : data.currentPage,
+      id: initialValues?.id ?? crypto.randomUUID(),
+      userId: offline.data.userId,
+      createdAt: initialValues?.createdAt ?? now,
+      updatedAt: now
+    };
+    try {
+      await offline.save(initialValues ?? null, book);
+      toast.success(action === 'add' ? 'Книга добавлена' : 'Изменения сохранены');
+      if (offline.localNavigation) window.history.replaceState(null, '', ROUTES.BOOK(book.id));
+      else if (!offline.online) window.location.assign(ROUTES.BOOK(book.id));
+      else router.push(ROUTES.BOOK(book.id));
+    } catch {
+      toast.error('Не удалось сохранить книгу. Проверьте данные и повторите попытку.');
     }
   });
 
@@ -180,7 +170,8 @@ export const useBookForm = ({ action, initialValues }: UseBookFormParams) => {
       scanning,
       searching,
       showCurrentPage,
-      loading: searching || postApiBooksMutation.isPending || patchApiBookByIdMutation.isPending
+      loading: searching || booksForm.formState.isSubmitting,
+      canScan: offline.online && offline.status !== 'login' && offline.status !== 'waiting'
     },
     form: booksForm,
     functions: {

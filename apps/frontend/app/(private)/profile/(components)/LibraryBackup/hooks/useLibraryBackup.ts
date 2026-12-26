@@ -1,25 +1,30 @@
 import { ResponseError } from '@siberiacancode/fetches';
 import { useFileDialog } from '@siberiacancode/reactuse';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { getApiBooks, postApiBooksImport } from '@/generated/api';
+import { projectBooks } from '@/app/(private)/(helpers)/offlineLibrary';
+import { useLibraryCache, useOffline } from '@/app/(private)/(hooks)';
+import { postApiBooksImport } from '@/generated/api';
+import { withSession } from '@/src/utils/api/session';
+import { MOBILE_BUILD } from '@/src/utils/constants';
 
 import { BACKUP_VERSION, libraryBackupSchema, MAX_FILE_SIZE } from '../constants';
 
 export const useLibraryBackup = () => {
-  const router = useRouter();
+  const library = useLibraryCache();
+  const { data, pending, online, status } = useOffline();
+  const canImport = online && status !== 'login' && status !== 'waiting';
   const [operation, setOperation] = useState<'export' | 'import' | null>(null);
 
   const exportLibrary = async () => {
     setOperation('export');
 
     try {
-      const response = await getApiBooks();
-      if (!response.data.success) throw new Error('Books could not be loaded');
+      const source = data && projectBooks(data, pending);
+      if (!source) throw new Error('Books could not be loaded');
 
-      const books = response.data.data.map((book) => ({
+      const books = source.map((book) => ({
         title: book.title,
         author: book.author,
         genre: book.genre,
@@ -41,10 +46,16 @@ export const useLibraryBackup = () => {
         return;
       }
 
+      const name = `booknote-${new Date().toISOString().slice(0, 10)}.json`;
+      if (MOBILE_BUILD) {
+        const { shareBackup } = await import('@/app/(private)/(helpers)/nativeBackup');
+        await shareBackup(name, json);
+        return;
+      }
       const url = URL.createObjectURL(backup);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `booknote-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = name;
       document.body.append(link);
       link.click();
       link.remove();
@@ -90,11 +101,11 @@ export const useLibraryBackup = () => {
         return;
       }
 
-      const response = await postApiBooksImport({ body: backup.data });
+      const response = await withSession(() => postApiBooksImport({ body: backup.data }));
       if (!response.data.success) throw new Error('Books could not be imported');
 
       toast.success(`Добавлено книг: ${response.data.data.importedCount}`);
-      router.refresh();
+      await library.refresh();
     } catch (error) {
       let message = 'Не удалось загрузить книги. Попробуй ещё раз.';
       if (error instanceof SyntaxError) message = 'Файл содержит некорректный JSON.';
@@ -109,7 +120,7 @@ export const useLibraryBackup = () => {
   };
 
   return {
-    state: { selectedFile, operation },
+    state: { selectedFile, operation, canImport },
     functions: {
       exportLibrary,
       importLibrary,

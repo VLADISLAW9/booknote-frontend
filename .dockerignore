@@ -16,3 +16,7 @@
 **/*.pem
 **/.DS_Store
 apps/backend/data
+
+apps/frontend/android/
+apps/frontend/ios/
+apps/frontend/mobile/out/

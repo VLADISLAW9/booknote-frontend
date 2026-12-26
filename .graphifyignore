@@ -14,3 +14,7 @@ apps/frontend/generated/
 *.sqlite*
 *.tsbuildinfo
 yarn.lock
+
+apps/frontend/android/
+apps/frontend/ios/
+apps/frontend/mobile/out/

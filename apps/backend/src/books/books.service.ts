@@ -1,11 +1,19 @@
 import type { Repository } from 'typeorm';
 
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { IsNull } from 'typeorm';
 
 import type { CreateBookDto } from './dto/create-book.dto';
 import type { GetBooksQueryDto } from './dto/get-books-query.dto';
 import type { ImportBookDto, ImportBooksDto } from './dto/import-books.dto';
+import type { SyncBookDto } from './dto/sync-book.dto';
 import type { UpdateBookDto } from './dto/update-book.dto';
 
 import { Book } from './book.entity';
@@ -27,6 +35,77 @@ export class BooksService {
     });
 
     return this.booksRepository.save(book);
+  }
+
+  async sync(userId: string, dto: SyncBookDto) {
+    if (dto?.userId !== userId) throw new ForbiddenException('Сменился аккаунт');
+    if (
+      typeof dto.id !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(dto.id) ||
+      (!dto.before && !dto.after) ||
+      typeof dto.before !== 'object' ||
+      typeof dto.after !== 'object' ||
+      Array.isArray(dto.before) ||
+      Array.isArray(dto.after)
+    )
+      throw new BadRequestException('Некорректное изменение книги');
+
+    const where = { id: dto.id, userId };
+    const before = dto.before && this.validateCreateBookDto(dto.before);
+    const after = dto.after && this.validateCreateBookDto(dto.after);
+    // A replay must not overwrite edits made after the original insert.
+    if (!before && after) {
+      await this.booksRepository
+        .createQueryBuilder()
+        .insert()
+        .values({ ...where, ...after })
+        .orIgnore()
+        .execute();
+      const book = await this.booksRepository.findOneBy(where);
+      if (!book) throw new ConflictException('Книга недоступна');
+      return { book };
+    }
+
+    // A confirmed deletion wins over an edit queued on another device.
+    if (!after) {
+      await this.booksRepository.delete(where);
+      return { book: null };
+    }
+    if (!before) throw new BadRequestException('Некорректное изменение книги');
+
+    const fields = Object.keys(after) as (keyof typeof after)[];
+    const equal = (a: unknown, b: unknown) =>
+      Object.is(a instanceof Date ? a.getTime() : a, b instanceof Date ? b.getTime() : b);
+
+    // Re-read after a concurrent write. SQLite timestamps alone cannot distinguish
+    // multiple edits in one second, so compare every field we inspected.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const current = await this.booksRepository.findOneBy(where);
+      if (!current) return { book: null };
+      const changes: Partial<Book> = {};
+      for (const field of fields) {
+        if (equal(before[field], after[field]) || equal(current[field], after[field])) continue;
+        if (equal(current[field], before[field])) {
+          Object.assign(changes, { [field]: after[field] });
+        } else if (field === 'currentPage' && after.currentPage > current.currentPage) {
+          // A normal rewind is applied above. Only concurrent progress uses the furthest page.
+          changes.currentPage = after.currentPage;
+        }
+        // Keep the accepted server value if two devices edited the same metadata field.
+      }
+
+      if (!Object.keys(changes).length) return { book: current };
+      const merged = { ...current, ...changes };
+      if (merged.totalPages && merged.currentPage > merged.totalPages)
+        changes.currentPage = merged.totalPages;
+
+      const expected = Object.fromEntries(
+        fields.map((field) => [field, current[field] ?? IsNull()])
+      );
+      const result = await this.booksRepository.update({ ...where, ...expected }, changes);
+      if (result.affected) return { book: await this.booksRepository.findOneBy(where) };
+    }
+    throw new ConflictException('Повторите синхронизацию');
   }
 
   async importBooks(userId: string, dto: ImportBooksDto) {
