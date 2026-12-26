@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="400" viewBox="0 0 256 400">
+  <defs>
+    <linearGradient id="velvet" x2=".8" y2="1">
+      <stop stop-color="#0e454b"/><stop offset=".48" stop-color="#102137"/><stop offset="1" stop-color="#123e42"/>
+    </linearGradient>
+    <linearGradient id="gilt" x1="0" y1=".1" x2=".8" y2="1">
+      <stop stop-color="#b68345"/><stop offset=".23" stop-color="#fff1b7"/><stop offset=".46" stop-color="#d99d54"/><stop offset=".68" stop-color="#ffe9a8"/><stop offset="1" stop-color="#bd8747"/>
+    </linearGradient>
+    <radialGradient id="sky">
+      <stop stop-color="#368886"/><stop offset="1" stop-color="#142539"/>
+    </radialGradient>
+    <pattern id="stars" width="43" height="53" patternUnits="userSpaceOnUse">
+      <path d="M9 10v4m-2-2h4M33 35v2m-1-1h2" stroke="#fdd899" stroke-width="1.6"/>
+      <circle cx="13" cy="40" r=".9" fill="#ffffcd"/>
+    </pattern>
+    <path id="star" d="M0-15 2.6-3 11 0 2.6 3 0 15-2.6 3-11 0-2.6-3Z" fill="#ffe1a0" stroke="none"/>
+    <g id="corner" fill="none" stroke="#e7bc77" stroke-width="1.6">
+      <path d="M18 98Q20 22 96 18M26 26Q57 26 26 57Q41 29 26 26Z"/>
+      <path d="M23 118Q23 70 76 41Q41 73 23 118Z" fill="#b69556" stroke="none"/>
+      <path d="M42 70Q48 88 34 94Q33 78 42 70ZM54 56Q69 44 79 50Q65 62 54 56Z" fill="#eaba73" stroke="none"/>
+      <circle cx="33" cy="33" r="3" fill="#ffd88b"/>
+      <use href="#star" transform="translate(59 82) scale(.65)"/>
+    </g>
+    <g id="crown" stroke="#efc787" fill="none" stroke-width="1.5">
+      <use href="#corner"/><use href="#corner" transform="translate(256) scale(-1 1)"/>
+      <path d="M79 19Q108 26 128 63Q148 26 177 19M60 106 128 53 196 106M26 157Q30 127 114 78M230 157Q226 127 142 78"/>
+      <use href="#star" transform="translate(128 33) scale(.86)"/>
+      <use href="#star" transform="translate(128 76)"/>
+      <circle cx="91" cy="49" r="3"/><circle cx="165" cy="49" r="3"/>
+    </g>
+    <g id="ray" stroke="#efcb86" stroke-width="1.5">
+      <path d="M0-67V-99M-1.6-88 0-107 1.6-88 0-81Z" fill="#f3cf86"/>
+      <path d="M0-68V-87" transform="rotate(7.5)"/>
+    </g>
+    <g id="rays">
+      <use href="#ray"/><use href="#ray" transform="rotate(15)"/><use href="#ray" transform="rotate(30)"/>
+      <use href="#ray" transform="rotate(45)"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(75)"/>
+    </g>
+  </defs>
+  <rect width="256" height="400" rx="22" fill="url(#velvet)"/>
+  <rect x="10" y="10" width="236" height="380" rx="14" fill="url(#stars)" opacity=".6"/>
+  <rect x="9" y="9" width="238" height="382" rx="15" fill="none" stroke="url(#gilt)" stroke-width="3"/>
+  <rect x="17" y="17" width="222" height="366" rx="9" fill="none" stroke="#dfb870" stroke-width="1.4"/>
+  <use href="#crown"/><use href="#crown" transform="rotate(180 128 200)"/>
+  <g transform="translate(128 200)">
+    <use href="#rays"/><use href="#rays" transform="rotate(90)"/>
+    <use href="#rays" transform="rotate(180)"/><use href="#rays" transform="rotate(270)"/>
+    <circle r="77" fill="none" stroke="#f4d18c" stroke-dasharray="1 6" stroke-width="3"/>
+    <circle r="64" fill="url(#sky)" stroke="url(#gilt)" stroke-width="3"/>
+    <circle r="58" fill="url(#stars)" stroke="#d1af72"/>
+    <path d="M-1-48A48 48 0 1 0 46 12A38 38 0 0 1-1-48Z" fill="url(#gilt)"/>
+    <path d="M-17-40Q-63 7-5 41" fill="none" stroke="#855832" stroke-width="1.6"/>
+    <use href="#star" transform="translate(15 -14) scale(1.38)"/>
+    <use href="#star" transform="translate(38 -26) scale(.44)"/>
+    <use href="#star" transform="translate(-2 5) scale(.4)"/>
+  </g>
+</svg>

@@ -7,6 +7,7 @@ import {
   EmptyStateDescription,
   EmptyStateTitle
 } from '@/src/components/ui/empty-state';
+import { cn } from '@/src/lib/utils';
 import { ROUTES } from '@/src/utils/constants';
 
 import { useLibrary } from '../(hooks)';
@@ -16,8 +17,16 @@ const DeckPage = () => {
   const books = useLibrary().filter((book) => book.readingStatus === 'Не прочитано');
 
   return (
-    <section className='text-center'>
-      <h1>Что почитать?</h1>
+    <section
+      className={cn(
+        'group text-center',
+        books.length > 0 &&
+          'max-sm:grid max-sm:min-h-[calc(100dvh-13.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-sm:grid-rows-[minmax(3rem,auto)_auto_1fr] max-sm:[@media(min-height:40rem)]:grid-rows-[1fr_auto_1fr] max-sm:justify-items-center'
+      )}
+    >
+      <h1 className='self-center group-has-[[data-deck-focused=true]]:blur-[2.5px] motion-safe:transition-[filter] motion-safe:duration-500'>
+        Что почитать?
+      </h1>
       {books.length ? (
         <BookDeck key={JSON.stringify(books.map((book) => book.id))} books={books} />
       ) : (

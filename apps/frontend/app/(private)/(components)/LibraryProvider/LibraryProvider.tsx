@@ -44,7 +44,7 @@ export const LibraryProvider = ({
   return (
     <OfflineContext value={sync}>
       <LibraryContext value={{ coverOriginRef, href, setHref, scrollTopRef, viewportRef }}>
-        <div className='relative h-dvh'>
+        <div className='relative h-dvh [&:has([data-deck-focused=true])>:is(header,nav)]:blur-[2.5px] motion-safe:[&>:is(header,nav)]:transition-[filter] motion-safe:[&>:is(header,nav)]:duration-500'>
           <Header />
           <Toaster position='top-center' />
           <ScrollArea className='h-full' viewportRef={viewportRef}>

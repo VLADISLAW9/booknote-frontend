@@ -8,6 +8,7 @@ const ASSETS = [
   '/booknote-512.png',
   '/booknote-180.png',
   '/google-g.svg',
+  '/tarot-back.svg',
   '/book-cover.svg'
 ];
 
