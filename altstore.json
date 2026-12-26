@@ -1,0 +1,33 @@
+{
+  "name": "Booknote",
+  "identifier": "io.github.vladislaw9.booknote.source",
+  "apps": [
+    {
+      "name": "Booknote",
+      "bundleIdentifier": "io.github.vladislaw9.booknote",
+      "developerName": "VLADISLAW9",
+      "subtitle": "Книги и прогресс чтения",
+      "localizedDescription": "Сканируйте ISBN, ведите библиотеку и отмечайте прочитанные страницы. Изменения сохраняются на устройстве и синхронизируются при подключении к сети.",
+      "iconURL": "https://raw.githubusercontent.com/VLADISLAW9/booknote-frontend/booknote-ios-v1.3.0/apps/frontend/public/booknote-512.png",
+      "tintColor": "#38755F",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Booknote сканирует штрихкод книги, чтобы заполнить сведения по ISBN."
+        }
+      },
+      "versions": [
+        {
+          "version": "1.3.0",
+          "buildVersion": "3",
+          "date": "2026-12-26T16:16:42Z",
+          "downloadURL": "https://github.com/VLADISLAW9/booknote-frontend/releases/download/booknote-ios-v1.3.0/Booknote.ipa",
+          "size": 1112810,
+          "sha256": "12d1af9d1590eb1534d7de85de8c2b6fe1cb548633159a97f86b8745f03f1002",
+          "minOSVersion": "16.4"
+        }
+      ]
+    }
+  ],
+  "news": []
+}
