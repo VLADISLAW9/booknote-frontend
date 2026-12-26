@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { AnimatedNumber } from '@/src/components/AnimatedNumber/AnimatedNumber';
 import { Card } from '@/src/components/ui/card';
 import { Skeleton } from '@/src/components/ui/skeleton';
 
@@ -35,7 +36,9 @@ export const LibraryStatistics = () => {
           {statistics.map((statistic) => (
             <div key={statistic.label} className='grid gap-1 border-t border-current/15 pt-3'>
               <dt className='text-sm text-muted'>{statistic.label}</dt>
-              <dd className='text-2xl font-semibold tabular-nums'>{statistic.count}</dd>
+              <dd className='text-2xl font-semibold tabular-nums'>
+                <AnimatedNumber value={statistic.count} />
+              </dd>
             </div>
           ))}
         </dl>

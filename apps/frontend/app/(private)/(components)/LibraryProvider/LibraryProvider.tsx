@@ -11,6 +11,7 @@ import { Toaster } from '@/src/components/ui/sonner';
 import { ROUTES } from '@/src/utils/constants';
 
 import type { Change } from '../../(helpers)/offlineLibrary';
+import type { CoverOrigin } from '../../(hooks)/useLibraryNavigation';
 
 import { LibraryContext } from '../../(hooks)/useLibraryNavigation';
 import { OfflineContext } from '../../(hooks)/useOffline';
@@ -33,6 +34,7 @@ export const LibraryProvider = ({
   const [href, setHref] = useState<string>(ROUTES.BOOKS);
   const pathname = usePathname();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const coverOriginRef = useRef<CoverOrigin | null>(null);
   const scrollTopRef = useRef(0);
 
   useIsomorphicLayoutEffect(() => {
@@ -41,7 +43,7 @@ export const LibraryProvider = ({
 
   return (
     <OfflineContext value={sync}>
-      <LibraryContext value={{ href, setHref, scrollTopRef, viewportRef }}>
+      <LibraryContext value={{ coverOriginRef, href, setHref, scrollTopRef, viewportRef }}>
         <div className='relative h-dvh'>
           <Header />
           <Toaster position='top-center' />

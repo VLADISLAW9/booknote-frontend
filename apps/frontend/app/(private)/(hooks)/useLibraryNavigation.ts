@@ -3,7 +3,14 @@ import type { RefObject } from 'react';
 import { useEventListener, useIsomorphicLayoutEffect } from '@siberiacancode/reactuse';
 import { createContext, use } from 'react';
 
+export interface CoverOrigin {
+  id: string;
+  rect: DOMRect;
+  time: number;
+}
+
 interface LibraryNavigation {
+  coverOriginRef: RefObject<CoverOrigin | null>;
   href: string;
   scrollTopRef: RefObject<number>;
   viewportRef: RefObject<HTMLDivElement | null>;

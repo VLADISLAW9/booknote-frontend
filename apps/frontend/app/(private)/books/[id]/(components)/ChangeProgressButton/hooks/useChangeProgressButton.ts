@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useDisclosure } from '@siberiacancode/reactuse';
 import { useIsMutating, useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import type { BookResponseDto } from '@/generated/api';
@@ -54,6 +54,15 @@ export const useChangeProgressButton = ({ book }: UseChangeProgressButtonParams)
     defaultValues: { currentPage: currentPage ?? 0 }
   });
 
+  const page = useWatch({ control: changeProgressForm.control, name: 'currentPage' });
+  const valid = Number.isInteger(page) && page >= 0 && (!totalPages || page <= totalPages);
+  const changePage = (value: number) => {
+    changeProgressForm.setValue('currentPage', value, {
+      shouldDirty: true,
+      shouldValidate: changeProgressForm.getFieldState('currentPage').invalid
+    });
+  };
+
   const openDialog = () => {
     openedBookRef.current = book;
     changeProgressForm.reset({ currentPage: currentPage ?? 0 });
@@ -68,8 +77,8 @@ export const useChangeProgressButton = ({ book }: UseChangeProgressButtonParams)
 
   return {
     features: { changeProgressModal },
-    state: { loading },
+    state: { loading, page: valid ? page : currentPage, delta: valid ? page - currentPage : 0 },
     form: changeProgressForm,
-    functions: { openDialog, onSubmit }
+    functions: { changePage, openDialog, onSubmit }
   };
 };

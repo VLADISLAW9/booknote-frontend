@@ -1,12 +1,14 @@
 'use client';
 
 import type { ImageProps } from 'next/image';
+import type { Ref } from 'react';
 
 import { useOnline } from '@siberiacancode/reactuse';
 import Image from 'next/image';
 import { useState } from 'react';
 
 type BookCoverProps = Pick<ImageProps, 'alt' | 'className' | 'draggable' | 'height' | 'width'> & {
+  ref?: Ref<HTMLImageElement>;
   cover?: string | null;
 };
 

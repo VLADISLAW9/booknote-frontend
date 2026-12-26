@@ -8,11 +8,7 @@ const BooksLoading = () => (
     <BookCountSkeleton />
     <div aria-hidden='true' className='mt-6.5 grid gap-3'>
       <Skeleton className='h-13 rounded-full' />
-      <div className='grid grid-cols-2 gap-2 min-[481px]:grid-cols-4'>
-        {[1, 2, 3, 4].map((item) => (
-          <Skeleton key={item} className='h-11 rounded-full' />
-        ))}
-      </div>
+      <Skeleton className='h-[54px] rounded-full max-[350px]:h-[100px] max-[350px]:rounded-3xl' />
     </div>
     <BookListSkeleton />
   </>

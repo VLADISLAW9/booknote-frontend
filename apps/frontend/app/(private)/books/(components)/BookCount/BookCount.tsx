@@ -1,3 +1,5 @@
+import { AnimatedNumber } from '@/src/components/AnimatedNumber/AnimatedNumber';
+
 const bookPluralRules = new Intl.PluralRules('ru');
 
 interface BookCountProps {
@@ -10,7 +12,7 @@ export const BookCount = ({ count }: BookCountProps) => {
 
   return (
     <p className='mt-2.5 leading-6 text-muted tabular-nums'>
-      {count} {noun}
+      <AnimatedNumber value={count} /> {noun}
     </p>
   );
 };

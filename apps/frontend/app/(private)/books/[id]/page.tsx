@@ -4,14 +4,20 @@ import { Calendar, ShapesIcon } from 'lucide-react';
 
 import { useLibraryBook } from '@/app/(private)/(hooks)';
 import { BookCover } from '@/app/(private)/books/(components)/BookCover/BookCover';
+import { AnimatedNumber } from '@/src/components/AnimatedNumber/AnimatedNumber';
 import { Card } from '@/src/components/ui/card';
 
 import { getReadingPercentage } from '../(helpers)';
 import { ChangeProgressButton } from './(components)/ChangeProgressButton/ChangeProgressButton';
+import { useCoverTransition } from './(hooks)/useCoverTransition';
 import BookLoading from './loading';
 
 const BookPage = () => {
   const book = useLibraryBook();
+  const coverRef = useCoverTransition({
+    id: book?.id,
+    finished: !!book?.totalPages && book.currentPage === book.totalPages
+  });
   if (!book) return <BookLoading />;
 
   const readingPercentage = getReadingPercentage({
@@ -39,8 +45,9 @@ const BookPage = () => {
     <>
       <div className='grid justify-items-center gap-3 pb-6 text-center'>
         <BookCover
+          ref={coverRef}
           alt={book.title}
-          className='h-[300px] max-w-full rounded-[18px] object-cover'
+          className='relative h-[300px] max-w-full rounded-[18px] object-cover shadow-[0_12px_28px_-10px_#183b3566]'
           cover={book.cover}
           height={300}
           width={200}
@@ -51,13 +58,23 @@ const BookPage = () => {
       <Card className='grid gap-4 rounded-3xl p-4.5 min-[481px]:p-6'>
         <h2>Прогресс чтения</h2>
         <div className='flex flex-wrap justify-between gap-2.5'>
-          {book.totalPages > 0 && <strong>{readingPercentage}% прочитано</strong>}
+          {book.totalPages > 0 && (
+            <strong>
+              <AnimatedNumber value={readingPercentage} />% прочитано
+            </strong>
+          )}
           <span className='text-muted'>
-            {book.totalPages > 0
-              ? `${book.currentPage} / ${book.totalPages} страниц`
-              : book.currentPage > 0
-                ? `Текущая страница: ${book.currentPage}`
-                : 'Количество страниц не указано'}
+            {book.totalPages > 0 ? (
+              <>
+                <AnimatedNumber value={book.currentPage} /> / {book.totalPages} страниц
+              </>
+            ) : book.currentPage > 0 ? (
+              <>
+                Текущая страница: <AnimatedNumber value={book.currentPage} />
+              </>
+            ) : (
+              'Количество страниц не указано'
+            )}
           </span>
         </div>
         {book.totalPages > 0 && (

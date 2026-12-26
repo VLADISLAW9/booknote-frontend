@@ -241,3 +241,44 @@
     background: var(--primary);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading-progress::-webkit-progress-value {
+    transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .reading-progress::-moz-progress-bar {
+    transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@layer components {
+  .reading-slider {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 0.5rem;
+    border-radius: 9999px;
+  }
+
+  .reading-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: white;
+    box-shadow:
+      0 1px 5px #183b3540,
+      inset 0 0 0 1px #183b351c;
+  }
+
+  .reading-slider::-moz-range-thumb {
+    width: 1.625rem;
+    height: 1.625rem;
+    border: 0;
+    border-radius: 50%;
+    background: white;
+    box-shadow:
+      0 1px 5px #183b3540,
+      inset 0 0 0 1px #183b351c;
+  }
+}
